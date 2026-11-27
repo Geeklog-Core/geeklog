@@ -8457,8 +8457,9 @@ function COM_handleError($errNo, $errStr, $errFile = '', $errLine = 0, $errConte
 {
     global $_CONF, $_USER, $LANG01;
 
-    // Handle @ operator
-    if (error_reporting() == 0) {
+    // Respect the PHP error reporting mask, including @ under PHP 8.
+    if (error_reporting() == 0 ||
+        ($type == 1 && !(error_reporting() & $errNo))) {
         return;
     }
 
