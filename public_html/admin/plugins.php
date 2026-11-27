@@ -890,50 +890,44 @@ function plugin_upload()
              * This doesn't work if the public_html & public_html/admin/plugins directories aren't 777
              */
 
-            // Extract the tarball to data so we can get the $pi_name name from admin/install.php
-            $archive->unpack($_CONF['path'] . 'data/', '|' . preg_quote($dirName . '/admin/install.php', '|') . '|');
-            $plugin_inst = $_CONF['path'] . 'data/' . $dirName . '/admin/install.php';
-            $fileData = @file_get_contents($plugin_inst);
-            /*
-                        // Remove the plugin from data/
-                        Geeklog\FileSystem::remove($_CONF['path'] . 'data/' . $dirname);
-            */
-            // Some plugins seem to expect files under the data directory to
-            // be unchanged while they are disabled.  Let's leave the files untouched.
-
-            /**
-             * One time I wanted to install a muffler on my car and
-             * needed to match up the outside diameter of the car's
-             * exhaust pipe to the inside diameter of the muffler.
-             * Unfortunately, when I went to the auto parts store they
-             * didn't have a coupling adapter that would perfectly
-             * match the two pipes, only a bunch of smaller adapters.
-             * I ended up using about 4 small adapters to step down
-             * one size at a time to the size of the muffler's input.
-             * It's kind of like this regular expression:
-             */
-            $fileData = str_replace(array("\n", ' '), '', $fileData);
-            $pi_name = preg_replace('/^.*\$pi\_name=\'/', '', $fileData);
-            $pi_name = preg_replace('/\'.*$/', '', $pi_name);
-
-            // Some plugins don't have $pi_name set in their install.php file,
-            // This means our regex won't work and we should just use $dirname
-            if (empty($pi_name) || preg_match('/\<\?php/', $pi_name) || preg_match('/--/', $pi_name)) {
-                $pi_name = $dirName;
-            }
-
-            // The archive must agree with its top-level directory.
-            if ($pi_name !== $dirName) {
-                COM_errorLog("Plugin upload rejected: archive directory and plugin name differ.");
-                plugin_restore_previous_files($dirName, $pi_did_exist);
-                plugin_restore_upload_state($dirName, $pi_was_enabled, $callback);
-                COM_redirect($_CONF['site_admin_url'] . '/plugins.php?msg=72');
-                exit;
-            }
+            $pi_name = $dirName;
 
             // Do not discard backups if extraction or installation fails.
             $upload_success = $archive->unpack($_CONF['path'] . 'plugins/');
             $plg_path = $_CONF['path'] . 'plugins/' . $pi_name . '/';
+
+            // Check legacy plugin metadata in the extracted directory.
+            // Never extract plugin archives into persistent site data.
+            if ($upload_success) {
+                $plugin_inst = $plg_path . 'admin/install.php';
+
+                if (is_file($plugin_inst)) {
+                    $fileData = file_get_contents($plugin_inst);
+
+                    if ($fileData === false) {
+                        $upload_success = false;
+                    } else {
+                        $fileData = str_replace(
+                            array("\n", ' '), '', $fileData
+                        );
+                        $name = preg_replace(
+                            '/^.*\$pi\_name=\'/', '', $fileData
+                        );
+                        $name = preg_replace('/\'.*$/', '', $name);
+
+                        if (!empty($name) &&
+                            !preg_match('/\<\?php/', $name) &&
+                            !preg_match('/--/', $name) &&
+                            $name !== $dirName
+                        ) {
+                            COM_errorLog(
+                                "Plugin upload rejected: archive directory and plugin name differ."
+                            );
+                            $upload_success = false;
+                        }
+                    }
+                }
+            }
 
             if ($upload_success && file_exists($plg_path . 'functions.inc')) {
                 if (file_exists($plg_path . 'public_html')) {
@@ -995,10 +989,20 @@ function plugin_upload()
                 if ($pi_was_enabled) {
                     // Always check the new code in a fresh PHP request.
                     // PLG_chkVersion() here could call the OLD functions.inc.
+                    // Authorize this continuation after the validated upload.
+                    $upgradeToken = bin2hex(random_bytes(32));
+
+                    \Geeklog\Session::setVar('plugin_pending_upgrade', array(
+                        'plugin' => $dirName,
+                        'token' => $upgradeToken,
+                        'uid' => \Geeklog\Session::getUid(),
+                        'expires' => time() + 300,
+                    ));
+
                     $url = $_CONF['site_admin_url'] . '/plugins.php'
                         . '?mode=continue_upgrade'
                         . '&amp;plugin=' . urlencode($dirName)
-                        . '&amp;' . CSRF_TOKEN . '=' . SEC_createToken();
+                        . '&amp;upgrade_token=' . urlencode($upgradeToken);
                     COM_redirect($url);
                     exit;
                 }
@@ -1039,14 +1043,27 @@ function continue_upgrade($plugin)
 {
     global $_CONF, $_TABLES;
 
-    // A successful upload can only initiate this operation through a
-    // CSRF-protected redirect. Do not trust versions passed in the URL.
-    if (!SEC_hasRights('plugin.install,plugin.upload') || !SEC_checkToken() ||
-        !preg_match('/^[a-zA-Z0-9_-]+$/D', $plugin)
+    // Only a previously authorized upload may initiate an upgrade.
+    $pending = \Geeklog\Session::getVar('plugin_pending_upgrade', array());
+    $token = Geeklog\Input::fGet('upgrade_token', '');
+
+    if (!SEC_hasRights('plugin.install,plugin.upload') ||
+        !preg_match('/^[a-zA-Z0-9_-]+$/D', $plugin) ||
+        !is_array($pending) ||
+        !isset($pending['plugin'], $pending['token'],
+            $pending['uid'], $pending['expires']) ||
+        $pending['plugin'] !== $plugin ||
+        $pending['uid'] !== \Geeklog\Session::getUid() ||
+        $pending['expires'] <= time() ||
+        !is_string($token) ||
+        !hash_equals($pending['token'], $token)
     ) {
         COM_redirect($_CONF['site_admin_url'] . '/plugins.php?msg=72');
         exit;
     }
+
+    // Consume the authorization before executing any upgrade operation.
+    \Geeklog\Session::unsetVar('plugin_pending_upgrade');
 
     $result = DB_query("SELECT pi_version, pi_enabled FROM {$_TABLES['plugins']} " .
         "WHERE pi_name = '" . DB_escapeString($plugin) . "'");
