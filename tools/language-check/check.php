@@ -67,6 +67,17 @@ function lc_extract($source)
                     if (isset($part[1]) && is_array($part[1]) && $part[1][0] === T_DOUBLE_ARROW) {
                         $key = lc_literal($part[0]);
                         $value = array_slice($part, 2);
+                    } elseif (isset($part[2]) &&
+                        ($part[0] === '-' || $part[0] === '+') &&
+                        is_array($part[1]) &&
+                        $part[1][0] === T_LNUMBER &&
+                        is_array($part[2]) &&
+                        $part[2][0] === T_DOUBLE_ARROW
+                    ) {
+                        // PHP tokenizes signed integer keys separately.
+                        $number = (int) $part[1][1];
+                        $key = (string) ($part[0] === '-' ? -$number : $number);
+                        $value = array_slice($part, 3);
                     }
                     if ($key !== null) {
                         if (ctype_digit($key)) {

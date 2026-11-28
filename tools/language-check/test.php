@@ -46,4 +46,50 @@ if (lc_placeholders('%s %d') !== lc_placeholders('%2$d %1$s')) {
 if (lc_placeholders('%s %d') === lc_placeholders('%d %s')) {
     exit(1);
 }
+
+$signed = <<<'LANG'
+<?php
+$LANG = array(
+    -1 => 'Default',
+    0 => 'Disabled',
+    1 => 'Enabled',
+    +2 => 'Approved',
+);
+LANG;
+
+list($entries, $duplicates) = lc_extract($signed);
+
+$expected = array(
+    '$LANG[-1]' => 'Default',
+    '$LANG[0]' => 'Disabled',
+    '$LANG[1]' => 'Enabled',
+    '$LANG[2]' => 'Approved',
+);
+
+if ($entries !== $expected || !empty($duplicates)) {
+    echo "FAIL: Signed integer keys\n";
+    print_r($entries);
+    print_r($duplicates);
+    exit(1);
+}
+
+$duplicate = <<<'LANG'
+<?php
+$LANG = array(
+    -1 => 'Default',
+    0 => 'Disabled',
+    -1 => 'Another default',
+);
+LANG;
+
+list($entries, $duplicates) = lc_extract($duplicate);
+
+if ($duplicates !== array('$LANG[-1]')) {
+    echo "FAIL: Duplicate negative key detection\n";
+    exit(1);
+}
+
+echo "PASS: Signed integer keys\n";
+echo "PASS: Duplicate negative key detection\n";
+
 echo "PASS: language checker fixtures\n";
