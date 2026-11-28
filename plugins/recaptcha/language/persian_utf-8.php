@@ -43,6 +43,15 @@ $LANG_configsections['recaptcha'] = [
 ];
 
 $LANG_confignames['recaptcha'] = [
+    'site_key_v3' => 'کلید سایت reCAPTCHA V3',
+    'secret_key_v3' => 'کلید محرمانه reCAPTCHA V3',
+    'score_comment' => 'آستانه امتیاز برای دیدگاه',
+    'score_contact' => 'آستانه امتیاز برای تماس',
+    'score_emailstory' => 'آستانه امتیاز برای ارسال مقاله با ایمیل',
+    'score_registration' => 'آستانه امتیاز برای ثبت‌نام',
+    'score_loginform' => 'آستانه امتیاز برای فرم ورود',
+    'score_getpassword' => 'آستانه امتیاز برای بازیابی گذرواژه',
+    'score_story' => 'آستانه امتیاز برای مقاله',
     'site_key'             => 'کلید سایت ری‌کپچا نسخه ۲',
     'secret_key'           => 'کلید رمز ری‌کپچا نسخه ۲',
     'invisible_site_key'   => 'کلید سایت ری‌کپچا مخفی',
@@ -69,11 +78,13 @@ $LANG_configsubgroups['recaptcha'] = [
 ];
 
 $LANG_tab['recaptcha'] = [
+    'tab_score' => 'آستانه‌های امتیاز',
     'tab_general'     => 'تنظیمات ری‌کپچا',
     'tab_integration' => 'ادغام گیکلاگ',
 ];
 
 $LANG_fs['recaptcha'] = [
+    'fs_score' => 'آستانه‌های امتیاز',
     'fs_system'      => 'سیستم',
     'fs_location'    => 'جای استفاده از ری‌کپچا',
     'fs_integration' => 'ادغام گیکلاگ'
