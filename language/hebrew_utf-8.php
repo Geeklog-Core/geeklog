@@ -801,8 +801,8 @@ $LANG_LIKES = array(
     'last_num_likes_by' => 'Last %s Likes and Dislikes by %s',
     'msg_no_likes' => 'לא נמצאו סימוני אהבתי או לא אהבתי למשתמש.',
     'total_num_likes' => 'המספר הכולל של אהבתי ולא אהבתי:',
-    'title_liked' => '%s אהב בתאריך ', 
-    'title_disliked' => '%s לא אהב בתאריך ', 
+    'title_liked' => '%s אהב בתאריך ',
+    'title_disliked' => '%s לא אהב בתאריך ',
     'articles' => 'Articles',
     'comments' => 'תגובות'
 );
@@ -2036,7 +2036,7 @@ $LANG_SECTEST = array(
 
 ###############################################################################
 # "What's New" Time Strings
-# 
+#
 # This here determines the order of the sentence "No new articles in 2 hrs"
 # order it so it makes sense in your language:
 # %i    item, "Articles"
@@ -2133,7 +2133,7 @@ $LANG_AMPM = array(
 
 ###############################################################################
 # Admin - Strings
-# 
+#
 # These are some standard strings used by core functions as well as plugins to
 # display administration lists and edit pages
 

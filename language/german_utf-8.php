@@ -803,8 +803,8 @@ $LANG_LIKES = array(
     'last_num_likes_by' => 'Last %s Likes and Dislikes by %s',
     'msg_no_likes' => 'Für diesen Benutzer wurden keine Bewertungen gefunden.',
     'total_num_likes' => 'Gesamtzahl der Bewertungen:',
-    'title_liked' => '%s gefällt seit ', 
-    'title_disliked' => '%s gefällt nicht seit ', 
+    'title_liked' => '%s gefällt seit ',
+    'title_disliked' => '%s gefällt nicht seit ',
     'articles' => 'Articles',
     'comments' => 'Kommentare',
 );
@@ -1180,13 +1180,13 @@ $LANG27 = array(
     37 => 'Wurzel',
     38 => 'Alle',
     39 => 'Nur auf der Startseite',
-    40 => 'Eine oder mehrere Kategorien zuweisen. ', 
+    40 => 'Eine oder mehrere Kategorien zuweisen. ',
     41 => 'Wenn "Alle" ausgewählt ist, wird das Objekt für alle Kategorien angezeigt. Wenn "Nur auf der Startseite" ausgewählt ist, wird das Objekt nur auf der Startseite angezeigt. Andernfalls muss mindestens eine Kategorie ausgewählt werden.',
-    'topic_control_select_topics' => 'Andernfalls muss mindestens eine Kategorie ausgewählt werden, der der Eintrag zugewiesen wird. ', 
-    'topic_control_select_topics_disabled' => 'Andernfalls muss mindestens eine Kategorie ausgewählt werden, für die Bearbeitungsrechte bestehen (Text ist dunkler). ', 
-    'topic_control_no_topics' => 'Für keine Kategorie bestehen Bearbeitungsrechte, daher kann keine ausgewählt werden. ', 
+    'topic_control_select_topics' => 'Andernfalls muss mindestens eine Kategorie ausgewählt werden, der der Eintrag zugewiesen wird. ',
+    'topic_control_select_topics_disabled' => 'Andernfalls muss mindestens eine Kategorie ausgewählt werden, für die Bearbeitungsrechte bestehen (Text ist dunkler). ',
+    'topic_control_no_topics' => 'Für keine Kategorie bestehen Bearbeitungsrechte, daher kann keine ausgewählt werden. ',
     42 => 'Inherit contains the list of assigned topics. If the topic is selected then the item will be inherited by the parent topic. You must save your item first before anything is listed in the inherit box. ',
-    43 => 'Standard enthält die Liste der zugewiesenen Kategorien. Diese Kategorie wird verwendet, wenn die aktuell angezeigte Kategorie für den Eintrag nicht gefunden wird. ', 
+    43 => 'Standard enthält die Liste der zugewiesenen Kategorien. Diese Kategorie wird verwendet, wenn die aktuell angezeigte Kategorie für den Eintrag nicht gefunden wird. ',
     44 => 'Erben',
     45 => 'Standard',
     46 => 'Die übergeordnete Kategorie kann nicht die Archiv-Kategorie sein. Bitte wählen Sie eine andere.',
@@ -2038,7 +2038,7 @@ $LANG_SECTEST = array(
 
 ###############################################################################
 # "What's New" Time Strings
-# 
+#
 # This here determines the order of the sentence "No new articles in 2 hrs"
 # order it so it makes sense in your language:
 # %i    item, "Articles"
@@ -2135,7 +2135,7 @@ $LANG_AMPM = array(
 
 ###############################################################################
 # Admin - Strings
-# 
+#
 # These are some standard strings used by core functions as well as plugins to
 # display administration lists and edit pages
 
