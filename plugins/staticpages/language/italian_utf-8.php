@@ -138,7 +138,7 @@ $LANG_STATIC = array(
     'page_desc' => 'Impostare una pagina precedente e/o successiva indica la relazione tra le pagine di una serie impaginata. I collegamenti di navigazione non vengono aggiunti automaticamente alla pagina e devono essere inseriti manualmente. NOTA: la pagina principale al momento non viene utilizzata.',
     'num_pages' => '%s pagina/e',
     'search_desc' => 'Controlla se la pagina appare nella ricerca. Il valore predefinito dipende dalla configurazione del plugin e dal tipo di pagina (blocco centrale, uso di un modello o uso di PHP).',
-	'likes_desc' => 'Determina se e come il controllo Mi piace viene visualizzato nella pagina. Il valore predefinito dipende dalla configurazione del plugin. Le pagine visualizzate come blocchi centrali non mostrano questo controllo. Le pagine usate come modello non utilizzano questa impostazione.'      
+	'likes_desc' => 'Determina se e come il controllo Mi piace viene visualizzato nella pagina. Il valore predefinito dipende dalla configurazione del plugin. Le pagine visualizzate come blocchi centrali non mostrano questo controllo. Le pagine usate come modello non utilizzano questa impostazione.'
 );
 
 $PLG_staticpages_MESSAGE15 = 'Il commento è stato inviato per la revisione e sarà pubblicato dopo l’approvazione di un moderatore.';
@@ -158,7 +158,7 @@ $LANG_staticpages_search = array(
     2  => 'Inclusa'
 );
 
-// Likes options for pages 
+// Likes options for pages
 // The same values for these options will match values for the config option "likes_pages"
 $LANG_staticpages_likes = array(
     -1 => 'Usa valore predefinito',
