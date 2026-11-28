@@ -1305,7 +1305,7 @@ $LANG28 = array(
     82 => "Ihr Account auf der Seite {$_CONF['site_name']} wurde nicht benutzt seit %s und wird deaktiviert, wenn Sie nicht innerhalb 30 Tagen einloggen.",
     83 => "Ihr Account auf der Seite {$_CONF['site_name']} wurde seit der Einrichtung nicht benutzt und wird gel�scht, wenn Sie nicht in K�rze einloggen.",
     84 => "Ihr Einlogname ist: %s  auf der Site: {$_CONF['site_url']}",
-    85 => 'Wenn Sie Ihr Passwort vergessen haben, benutzen Sie folgenden Link: %s',
+    85 => 'Wenn Sie Ihr Passwort vergessen haben, benutzen Sie folgenden Link: ',
     86 => 'Enthalten',
     87 => 'Erinnerungen',
     88 => 'Voreingestellte Gruppe',
@@ -2033,7 +2033,7 @@ $LANG_SECTEST = array(
     'remove_inst' => 'Das Installations-Verzeichnis %s sollte entfernt werden, sobald der Webauftritt fehlerfrei l�uft.',
     'remove_inst2' => 'Es beizubehalten w�rde Angreifern die M�glichkeit geben, den Webauftritt zu zerst�ren, den Auftritt zu kapern oder wichtige Informationen zu erlangen.',
     'inst_removed' => 'Prima! Das Installations-Verzeichnis ist schon entfernt worden.',
-    'fix_password' => 'Das <strong>Standardkennwort</strong> "password" des %s Root-Admin-Accounts wurde noch nicht ge�ndert.',
+    'fix_password' => 'Das <strong>Standardkennwort</strong> "password" des Standard-Admin-Accounts wurde noch nicht geaendert.',
     'password_okay' => 'Prima! Das Standardkennwort ist schon ausgetauscht worden.'
 );
 

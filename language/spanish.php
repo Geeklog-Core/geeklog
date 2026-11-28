@@ -1298,7 +1298,7 @@ $LANG28 = array(
     82 => "Su cuenta en {$_CONF['site_name']} no ha sido utilizada desde %s y ser� desactivada si no accede en los pr�ximos 30 d�as.",
     83 => "Su cuenta en {$_CONF['site_name']} no ha sido utilizada desde que se cre� y pronto ser� eliminada si no accede a ella.",
     84 => "Su nombre de usuario es: %s  para el sitio web: {$_CONF['site_url']}",
-    85 => 'Si ha olvidado su contrase�a siga los pasos en el enlace a continuaci�n: %s',
+    85 => 'Si ha olvidado su contrase�a siga los pasos en el enlace a continuaci�n: ',
     86 => 'Include',
     87 => 'Reminders',
     88 => 'Default Group',
@@ -2026,7 +2026,7 @@ $LANG_SECTEST = array(
     'remove_inst' => 'You should really remove the install directory %s once you have your site up and running without any errors.',
     'remove_inst2' => 'Keeping it around would allow malicious users the ability to destroy your current install, take over your site, or retrieve sensitive information.',
     'inst_removed' => 'Good! You seem to have removed the install directory already.',
-    'fix_password' => 'You still have not changed the <strong>default password</strong> from "password" on %s Root user account(s).',
+    'fix_password' => 'You still have not changed the <strong>default password</strong> from "password" on the default Admin user account.',
     'password_okay' => 'Good! You seem to have changed the default account password already.'
 );
 

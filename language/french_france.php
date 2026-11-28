@@ -1301,7 +1301,7 @@ $LANG28 = array(
     82 => "Vous n'avez pas acc�dez � votre compte sur le site {$_CONF['site_name']} depuis %s. Il sera d�sactiv� si vous ne vous connectez pas dans les prochains 30 jours.",
     83 => "Votre compte sur le site {$_CONF['site_name']} n'a jamais �t� utilis� depuis sa cr�ation et sera supprim� prochainement si vous ne l'utilisez pas.",
     84 => "Votre nom de login est : %s  pour le site : {$_CONF['site_url']}",
-    85 => 'Si vous avez oubli� votre mot de passe, utilisez le lien suivant : %s',
+    85 => 'Si vous avez oubli� votre mot de passe, utilisez le lien suivant : ',
     86 => 'Inclure',
     87 => 'Rappels',
     88 => 'Groupe par d�faut',
@@ -1895,7 +1895,7 @@ $LANG_BUTTONS = array(
 
 $LANG_404 = array(
     1 => 'Erreur 404',
-    2 => 'Le syst�me ne trouve pas <b>http://</b>.',
+    2 => '<p>La page demandee est introuvable :</p><p><b>%s</b></p>',
     3 => "<p>Le fichier que vous demandez n'existe pas. Allez � la <a href=\'{$_CONF['site_url']}\'>page principale</a> ou la <a href=\'{$_CONF['site_url']}/search.php\'>page de recherche</a> afin de retrouver ce que vous avez perdu.",
     4 => "<p>We're sorry, but the page you have requested does not exist. We recommend going back to this <a href=\"%s\">related page</a>, or you may want to check the <a href=\"{$_CONF['site_url']}/\">home page</a>, or the <a href=\"{$_CONF['site_url']}/search.php\">search page</a> to see if you can find what you lost."
 );
@@ -2021,7 +2021,7 @@ $LANG_SECTEST = array(
     'public_html' => '"public_html" ne devrait jamais faire partie de l\'URL de votre site.  Merci de lire le paragraphe a propos du public_html dans les %s et de changer votre param�trage avant de continuer.',
     'installation' => 'Instructions d\'installation',
     'directory' => 'directory',
-    'failed_tmp' => 'Failed to create a temporary file in your data directory. Check your directory permissions!',
+    'failed_tmp' => 'Failed to create a temporary file in your %s directory. Check your directory permissions!',
     'fix_it' => 'This is a security risk and should be fixed!',
     'reachable' => 'Your %s is reachable from the web.',
     'not_reachable' => 'Good! Your %s is not reachable from the web.',
@@ -2029,7 +2029,7 @@ $LANG_SECTEST = array(
     'remove_inst' => 'You should really remove the install directory %s once you have your site up and running without any errors.',
     'remove_inst2' => 'Keeping it around would allow malicious users the ability to destroy your current install, take over your site, or retrieve sensitive information.',
     'inst_removed' => 'Good! You seem to have removed the install directory already.',
-    'fix_password' => 'You still have not changed the <strong>default password</strong> from "password" on %s Root user account(s).',
+    'fix_password' => 'You still have not changed the <strong>default password</strong> from "password" on the default Admin user account.',
     'password_okay' => 'Good! You seem to have changed the default account password already.'
 );
 

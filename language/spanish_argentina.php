@@ -578,7 +578,7 @@ $LANG09 = array(
     21 => 'a',
     22 => '(Formato de fecha DD-MM-YYYY)',
     23 => 'Accesos',
-    24 => 'Se encontraron',
+    24 => 'Se encontraron %d elementos',
     25 => 'coincidencias para',
     26 => 'items en',
     27 => 'segundos',
@@ -1298,7 +1298,7 @@ $LANG28 = array(
     82 => "Your account on {$_CONF['site_name']} has not been accesssed since %s and will be disabled if not accessed in the 30 days.",
     83 => "Your account on {$_CONF['site_name']} has not been used since it was created and will deleted soon if not accessed.",
     84 => "Your login name is: %s  for our site: {$_CONF['site_url']}",
-    85 => 'If you have forgotten the password use the following link: %s',
+    85 => 'If you have forgotten the password use the following link: ',
     86 => 'Include',
     87 => 'Reminders',
     88 => 'Default Group',
@@ -2026,7 +2026,7 @@ $LANG_SECTEST = array(
     'remove_inst' => 'You should really remove the install directory %s once you have your site up and running without any errors.',
     'remove_inst2' => 'Keeping it around would allow malicious users the ability to destroy your current install, take over your site, or retrieve sensitive information.',
     'inst_removed' => 'Good! You seem to have removed the install directory already.',
-    'fix_password' => 'You still have not changed the <strong>default password</strong> from "password" on %s Root user account(s).',
+    'fix_password' => 'You still have not changed the <strong>default password</strong> from "password" on the default Admin user account.',
     'password_okay' => 'Good! You seem to have changed the default account password already.'
 );
 
