@@ -4,7 +4,7 @@
 # french_france_utf-8.php
 #
 # French language file for Geeklog 2.2.2
-# Updated for Geeklog 1.8.0 by ben AT geeklog DOT fr 
+# Updated for Geeklog 1.8.0 by ben AT geeklog DOT fr
 #
 # Copyright (C) 2000 Jason Whittenburg
 # jwhitten AT securitygeeks DOT com
@@ -772,10 +772,10 @@ $LANG_LIKES = array(
     'num_more_users' => '<br />+%s utilisateurs supplémentaires',
     'username_in_likes_list' => '<br' . XHTML . '>%s',
     'autotag_desc_likes_block' => "[likes_block:aid action:aid wrapper:wid class:likes-autotag type: subtype: time:604800 max:10 cache:3600 line:1 length:20]
-\n	- Displays the Likes block. No attributes are required. If attribute not specified then default in configuration used. 
-\n	- action = 1 (likes only), 2 (dislikes only), or 3 (both) 
+\n	- Displays the Likes block. No attributes are required. If attribute not specified then default in configuration used.
+\n	- action = 1 (likes only), 2 (dislikes only), or 3 (both)
 \n	- wrapper = 0 (no wrapper), 1 (block wrapper with title), div wrapper with css class), or both
-\n	- class = Specifies the css class used by the div wrapper if enabled else default likes-autotag will be used 
+\n	- class = Specifies the css class used by the div wrapper if enabled else default likes-autotag will be used
 \n	- type = Either empty (for all types) or include 1 supported like type. For example 'article' or 'comment'
 \n	- subtype = Specify a sub type of type if needed
 \n	- time = Display items that are this many seconds old. 0 will display all items

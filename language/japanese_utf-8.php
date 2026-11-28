@@ -2417,6 +2417,7 @@ $LANG_confignames['Core'] = array(
     'statsloginrequired' => '統計の参照にログインを必要とする',
     'searchloginrequired' => '検索にログインを必要とする',
     'profileloginrequired' => 'プロフィールの表示にログインを必要とする',
+    'profile_visibility' => 'ユーザープロフィールの公開範囲',
     'emailuserloginrequired' => 'メールの送信にログインを必要とする',
     'emailstoryloginrequired' => '記事のメール送信にログインを必要とする',
     'directoryloginrequired' => '記事の一覧表示にログインを必要とする',
@@ -2812,7 +2813,8 @@ $LANG_configselects['Core'] = array(
     42 => array('なし' => 0, '個々の記事の設定を使用する' => 1),
     43 => array('全て' => 'all', 'トップページのみ' => 'homeonly', '選択した話題のみ' => 'selectedtopics'),
     44 => array('No access' => 0, 'Read-Only' => 2),
-    46 => array('LikesとDislikes' => 3, 'Likesのみ' => 1, 'Dislikesのみ' => 2)
+    46 => array('LikesとDislikes' => 3, 'Likesのみ' => 1, 'Dislikesのみ' => 2),
+    47 => array('公開' => 0, '登録ユーザー' => 1, '本人と管理者' => 2),
 );
 
 ###############################################################################

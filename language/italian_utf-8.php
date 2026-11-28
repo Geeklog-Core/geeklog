@@ -794,10 +794,10 @@ $LANG_LIKES = array(
     'num_more_users' => '<br' . XHTML . '>+%s altri utenti',
     'username_in_likes_list' 	=> '<br' . XHTML . '>%s',
 	'autotag_desc_likes_block' 	=> "[likes_block:aid action:aid wrapper:wid class:likes-autotag type: subtype: time:604800 max:10 cache:3600 line:1 length:20]
-	- Displays the Likes block. No attributes are required. If attribute not specified then default in configuration used. 
-	- action = 1 (likes only), 2 (dislikes only), or 3 (both) 
+	- Displays the Likes block. No attributes are required. If attribute not specified then default in configuration used.
+	- action = 1 (likes only), 2 (dislikes only), or 3 (both)
 	- wrapper = 0 (no wrapper), 1 (block wrapper with title), div wrapper with css class), or both
-	- class = Specifies the css class used by the div wrapper if enabled else default likes-autotag will be used 
+	- class = Specifies the css class used by the div wrapper if enabled else default likes-autotag will be used
 	- type = Either empty (for all types) or include 1 supported like type. For example 'article' or 'comment'
 	- subtype = Specify a sub type of type if needed
 	- time = Display items that are this many seconds old. 0 will display all items
@@ -1428,10 +1428,10 @@ $LANG31 = array(
     25 => '-- Seleziona Gruppo --',
     26 => 'Prego compila tutti i campi del form e seleziona un gruppo dal menú a tendina.',
     27 => 'Le seguenti variabili di modello sono disponibili in <strong>Oggetto</strong> e <strong>Messaggio</strong>: {uid}, {username}, {fullname}, {email}, {homepage}, {theme}, {language}, {location}, {lastgranted}, {lastlogin}, {site_url}, {site_name}, {site_slogan}, {owner_name}, {copyrightyear}, {site_mail}, {noreply_mail}',
-	'email_divider' => '------------------------------------------------------------', 
+	'email_divider' => '------------------------------------------------------------',
 	'email_divider_html' => '<hr>',
 	'sig_divider' => '---',
-	'sig_divider_html' => '---<br' . XHTML . '>',	
+	'sig_divider_html' => '---<br' . XHTML . '>',
     'email_footer_msg_noreply' => 'L\'indirizzo usato per inviare questa email non è monitorato. Non rispondere a questo messaggio.',
 	'email_footer_msg_content' => 'Se in questa email viene visualizzato contenuto del sito, potrebbero esserci modifiche all\'impaginazione con conseguenti problemi di formattazione.',
 	'ip_address_email' => 'Indirizzo IP che ha avviato l\'email:'
@@ -2456,6 +2456,7 @@ $LANG_confignames['Core'] = array(
     'statsloginrequired' => 'Stats Login Required?',
     'searchloginrequired' => 'Search Login Required?',
     'profileloginrequired' => 'Profile Login Required?',
+    'profile_visibility' => 'Visibilità dei profili utente',
     'emailuserloginrequired' => 'E-Mail User Login Required?',
     'emailstoryloginrequired' => 'E-Mail Article Login Required?',
     'directoryloginrequired' => 'Directory Login Required?',
@@ -2584,7 +2585,7 @@ $LANG_confignames['Core'] = array(
 	'likes_block_max_items' => 'Max Items Listed',
 	'likes_block_displayed_actions' => 'Displayed Actions',
 	'likes_block_title_trim_length' => 'Title Trim Length',
-	'likes_block_likes_new_line' => 'Likes on New Line',	
+	'likes_block_likes_new_line' => 'Likes on New Line',
 	'likes_block_type' => 'Type',
 	'likes_block_subtype' => 'Sub Type',
 	'likes_block_enable' => 'Enabled',
@@ -2856,11 +2857,11 @@ $LANG_configselects['Core'] = array(
     40 => array('False' => 0, 'Users and Anonymous' => 1, 'Users Only' => 2),
     41 => array('False' => 0, 'Likes and Dislikes' => 1, 'Likes Only' => 2),
 	42 => array('None' => 0, 'Use individual Article Settings' => 1),
-	42 => array('None' => 0, 'Use individual Article Settings' => 1),
 	43 => array('All' => TOPIC_ALL_OPTION, 'Homepage Only' => TOPIC_HOMEONLY_OPTION, 'Select Topics' => TOPIC_SELECTED_OPTION),
 	44 => array('No access' => 0, 'Read-Only' => 2),
 	// 45
-	46 => array('Likes and Dislikes' => LIKES_BLOCK_DISPLAY_ALL, 'Likes Only' => LIKES_BLOCK_DISPLAY_LIKE, 'Dislikes Only' => LIKES_BLOCK_DISPLAY_DISLIKE)
+	46 => array('Likes and Dislikes' => LIKES_BLOCK_DISPLAY_ALL, 'Likes Only' => LIKES_BLOCK_DISPLAY_LIKE, 'Dislikes Only' => LIKES_BLOCK_DISPLAY_DISLIKE),
+	47 => array('Pubblico' => 0, 'Utenti registrati' => 1, 'Proprietario e amministratori' => 2),
 );
 
 ###############################################################################

@@ -2851,7 +2851,6 @@ $LANG_configselects['Core'] = array(
     40 => array('False' => 0, 'Users and Anonymous' => 1, 'Users Only' => 2),
     41 => array('False' => 0, 'Likes and Dislikes' => 1, 'Likes Only' => 2),
 	42 => array('None' => 0, 'Use individual Article Settings' => 1),
-	42 => array('None' => 0, 'Use individual Article Settings' => 1),
 	43 => array('All' => TOPIC_ALL_OPTION, 'Homepage Only' => TOPIC_HOMEONLY_OPTION, 'Select Topics' => TOPIC_SELECTED_OPTION),
 	44 => array('No access' => 0, 'Read-Only' => 2),
 	// 45

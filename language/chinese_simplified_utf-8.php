@@ -2400,6 +2400,7 @@ $LANG_confignames['Core'] = array(
     'statsloginrequired' => '看统计数据需要登入吗?',
     'searchloginrequired' => '使用搜寻需要登入吗?',
     'profileloginrequired' => '看个人档案需要登入吗?',
+    'profile_visibility' => '会员资料可见性',
     'emailuserloginrequired' => '寄送点邮给用户需要登入吗?',
     'emailstoryloginrequired' => '电邮文章需要登入吗?',
     'directoryloginrequired' => '看目录需要登入吗?',
@@ -2795,7 +2796,8 @@ $LANG_configselects['Core'] = array(
     42 => array('None' => 0, 'Use individual Article Settings' => 1),
     43 => array('All' => 'all', 'Homepage Only' => 'homeonly', 'Select Topics' => 'selectedtopics'),
     44 => array('No access' => 0, 'Read-Only' => 2),
-    46 => array('Likes and Dislikes' => 3, 'Likes Only' => 1, 'Dislikes Only' => 2)
+    46 => array('Likes and Dislikes' => 3, 'Likes Only' => 1, 'Dislikes Only' => 2),
+    47 => array('公开' => 0, '注册用户' => 1, '本人和管理员' => 2),
 );
 
 ###############################################################################

@@ -2399,6 +2399,7 @@ $LANG_confignames['Core'] = array(
     'statsloginrequired' => 'برای آمار ورود نیاز است؟',
     'searchloginrequired' => 'برای جستجو ورود نیاز است؟',
     'profileloginrequired' => 'برای مشخصات ورود نیاز است؟',
+    'profile_visibility' => 'نمایانی نمایه کاربران',
     'emailuserloginrequired' => 'برای ایمیل به کاربر ورود نیاز است؟',
     'emailstoryloginrequired' => 'برای ایمیل مقاله ورود نیاز است؟',
     'directoryloginrequired' => 'برای پوشه ورود نیاز است؟',
@@ -2794,7 +2795,8 @@ $LANG_configselects['Core'] = array(
     42 => array('None' => 0, 'Use individual Article Settings' => 1),
     43 => array('All' => 'all', 'Homepage Only' => 'homeonly', 'Select Topics' => 'selectedtopics'),
     44 => array('No access' => 0, 'Read-Only' => 2),
-    46 => array('Likes and Dislikes' => 3, 'Likes Only' => 1, 'Dislikes Only' => 2)
+    46 => array('Likes and Dislikes' => 3, 'Likes Only' => 1, 'Dislikes Only' => 2),
+    47 => array('عمومی' => 0, 'کاربران ثبت‌نام‌شده' => 1, 'مالک و مدیران' => 2),
 );
 
 ###############################################################################

@@ -2402,6 +2402,7 @@ $LANG_confignames['Core'] = array(
     'statsloginrequired' => 'Anmelden für Statistik?',
     'searchloginrequired' => 'Anmelden für Suche?',
     'profileloginrequired' => 'Anmelden für Profileinsicht?',
+    'profile_visibility' => 'Sichtbarkeit der Benutzerprofile',
     'emailuserloginrequired' => 'Anmelden für E-Mail an User?',
     'emailstoryloginrequired' => 'Anmelden für E-Mail- Artikelversand?',
     'directoryloginrequired' => 'Anmelden für Artikelverzeichnis?',
@@ -2797,7 +2798,8 @@ $LANG_configselects['Core'] = array(
     42 => array('None' => 0, 'Use individual Article Settings' => 1),
     43 => array('All' => 'all', 'Homepage Only' => 'homeonly', 'Select Topics' => 'selectedtopics'),
     44 => array('No access' => 0, 'Read-Only' => 2),
-    46 => array('Likes and Dislikes' => 3, 'Likes Only' => 1, 'Dislikes Only' => 2)
+    46 => array('Likes and Dislikes' => 3, 'Likes Only' => 1, 'Dislikes Only' => 2),
+    47 => array('Öffentlich' => 0, 'Registrierte Benutzer' => 1, 'Eigentümer und Administratoren' => 2),
 );
 
 ###############################################################################

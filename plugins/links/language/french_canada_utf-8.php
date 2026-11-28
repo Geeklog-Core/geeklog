@@ -4,7 +4,7 @@
 # french_canada_utf-8.php
 #
 # This is the french language page for the Geeklog links Plug-in!
-# Update for Geeklog 1.8.0 by ben AT geeklog DOT fr 
+# Update for Geeklog 1.8.0 by ben AT geeklog DOT fr
 # Copyright (C) 2001 Tony Bibbs
 # tony AT tonybibbs DOT com
 # Copyright (C) 2005 Trinity Bays

@@ -270,7 +270,8 @@ $LANG_configselects['links'] = array(
     1 => array('Vero' => true, 'Falso' => false),
     9 => array('Mostra Pagina' => 'item', 'Mostra Lista' => 'list', 'Display Public List' => 'plugin', 'Mostra Home' => 'home', 'Mostra Ammin' => 'admin'),
     12 => array('Nessun Accesso' => 0, 'Solo Lettura' => 2, 'Lettura e Scrittura' => 3),
-    13 => array('Nessun Accesso' => 0, 'Utilizzo' => 2)
+    13 => array('Nessun Accesso' => 0, 'Utilizzo' => 2),
+    14 => array('Disattivato' => RECAPTCHA_NO_SUPPORT, 'reCAPTCHA V2' => RECAPTCHA_SUPPORT_V2, 'reCAPTCHA V2 invisibile' => RECAPTCHA_SUPPORT_V2_INVISIBLE, 'reCAPTCHA V3' => RECAPTCHA_SUPPORT_V3)
 );
 
 ?>

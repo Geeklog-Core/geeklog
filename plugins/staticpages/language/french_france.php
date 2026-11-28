@@ -159,6 +159,13 @@ $PLG_staticpages_MESSAGE3001 = 'Plugin upgrade not supported.';
 $PLG_staticpages_MESSAGE3002 = $LANG32[9];
 
 // Localization of the Admin Configuration UI
+$LANG_staticpages_likes = array(
+    -1 => 'Utiliser la valeur par defaut',
+    0 => 'Desactive',
+    1 => 'J\'aime et Je n\'aime pas',
+    2 => 'J\'aime uniquement',
+);
+
 $LANG_configsections['staticpages'] = array(
     'label' => 'Pages statiques',
     'title' => 'Pages statiques - Configuration'

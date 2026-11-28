@@ -2399,6 +2399,7 @@ $LANG_confignames['Core'] = array(
     'statsloginrequired' => 'נדרשת הזדהות בשביל סטטיסטיקה?',
     'searchloginrequired' => 'נדרשת הזדהות בשביל חיפוש?',
     'profileloginrequired' => 'נדרשת הזדהות בשביל צפייה בפרופילים',
+    'profile_visibility' => 'נראות פרופילי משתמשים',
     'emailuserloginrequired' => 'נדרשת הזדהות בשביל לשלוח אימייל למשתמשים?',
     'emailstoryloginrequired' => 'נדרשת הזדהות בשביל לשלוח באימייל מאמרים?',
     'directoryloginrequired' => 'נדרשת הזדהות בשביל המאגר?',
@@ -2794,7 +2795,8 @@ $LANG_configselects['Core'] = array(
     42 => array('None' => 0, 'Use individual Article Settings' => 1),
     43 => array('All' => 'all', 'Homepage Only' => 'homeonly', 'Select Topics' => 'selectedtopics'),
     44 => array('No access' => 0, 'Read-Only' => 2),
-    46 => array('Likes and Dislikes' => 3, 'Likes Only' => 1, 'Dislikes Only' => 2)
+    46 => array('Likes and Dislikes' => 3, 'Likes Only' => 1, 'Dislikes Only' => 2),
+    47 => array('ציבורי' => 0, 'משתמשים רשומים' => 1, 'בעל הפרופיל ומנהלים' => 2),
 );
 
 ###############################################################################
