@@ -7268,10 +7268,10 @@ function COM_isAjax()
  */
 function COM_getCurrentURL()
 {
-	// Note: Returned URL is not sanitized. 
+	// Note: Returned URL is not sanitized.
 	// URL could contain tags, svg embeds, etc...
 	// If needed the calling function needs to sanitize the URL by calling Url::cleanUrl($url)
-	
+
     return Url::getCurrentURL();
 }
 
@@ -8340,7 +8340,7 @@ function COM_handle404($alternate_url = '')
     // send 404 in any case
     header('HTTP/1.1 404 Not Found');
     header('Status: 404 Not Found');
-		
+
 	// sanitize url since for display purposes. URL could contain tags, svg embeds, etc...
 	$url = Url::cleanUrl(COM_getCurrentURL());
 

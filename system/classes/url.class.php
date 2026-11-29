@@ -336,14 +336,14 @@ class Url
         }
 
         $thisUrl = '';
-		
+
 		// https://github.com/Geeklog-Core/geeklog/issues/1139
 		// Updated for Geeklog 2.2.3
 		// Original code used $_SERVER['SCRIPT_URI']. On some hosts this can return incorrect protocol so work around needed
 		// Tested on Apache. Should work but not tested on:
 		// 	- IIS
 		//  - When site is installed in a folder off the domain and not the actual domain itself
-		
+
 		$protocol = 'http://';
 		if (isset($_SERVER['HTTPS'])) {
 			if ('on' == strtolower( $_SERVER['HTTPS'])) {
@@ -353,17 +353,17 @@ class Url
 			}
 		} elseif (isset($_SERVER['SERVER_PORT']) && ('443' == $_SERVER['SERVER_PORT'])) {
 			$protocol = 'https://';
-		}		
-		
+		}
+
 		if (isset($_SERVER['REQUEST_URI'])) { // For Apache
 			$url_path = $_SERVER['REQUEST_URI'];
 		} else { // For IIS
 			$url_path = $_SERVER['PHP_SELF'];
 		}
-		
+
 		// Note: URL not clean/sanitized. If worried about embedded content in URL, calling function will need to perform the task using Url::cleanUrl($url)
 		$thisUrl = $protocol . $_SERVER['HTTP_HOST'] . $url_path;
-		
+
         return $thisUrl;
     }
 
