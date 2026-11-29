@@ -312,8 +312,8 @@ function install_config(ConfigInterface $c)
     $c->add('postmode','plaintext','select',4,20,5,810,TRUE, $me, 20);
     $c->add('speedlimit',45,'text',4,20,NULL,820,TRUE, $me, 20);
     $c->add('skip_preview',0,'select',4,20,0,830,TRUE, $me, 20);
-    $c->add('advanced_editor',FALSE,'select',4,20,1,840,TRUE, $me, 20);
-    $c->add('advanced_editor_name','ckeditor','select',4,20,NULL,845,TRUE, $me, 20);
+    $c->add('advanced_editor',TRUE,'select',4,20,1,840,TRUE, $me, 20);
+    $c->add('advanced_editor_name','tinymce','select',4,20,NULL,845,TRUE, $me, 20);
     $c->add('wikitext_editor',FALSE,'select',4,20,1,850,TRUE, $me, 20);
     $c->add('remove_4byte_chars',TRUE,'select',4,20,1,855,TRUE, $me, 20);
 
