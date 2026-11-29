@@ -79,9 +79,9 @@ function SUCCESS_deleteAll($baseDir)
         if (($item !== '.') && ($item !== '..')) {
             $path = $baseDir . DIRECTORY_SEPARATOR . $item;
 
-            if (is_dir($path)) {
+            if (is_dir($path) && !is_link($path)) {
                 SUCCESS_deleteAll($path);
-            } elseif (!@is_link($path)) {
+            } else {
                 if (!@unlink($path)) {
                     $failures[] = $path;
                 }

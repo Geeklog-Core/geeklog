@@ -21,7 +21,7 @@
         {!if is_install}
         <li><a href="{conf_site_url}/usersettings.php">{lang_success_14} <strong>{lang_success_7}</strong> {lang_success_15}</a></li>
         {!endif!}
-        <li>{lang_success_16} <tt dir="ltr">{conf_path}db-config.php</tt> {lang_success_17} <tt dir="ltr">{conf_path_html}siteconfig.php</tt> {lang_success_18} 644.</li>
+        <li>{lang_success_16} <tt dir="ltr">{conf_path}db-config.php</tt> {lang_success_17} <tt dir="ltr">{conf_path_html}siteconfig.php</tt> {lang_success_18} 640 / 644.</li>
     </ul>
 
     {!if older_geeklog}

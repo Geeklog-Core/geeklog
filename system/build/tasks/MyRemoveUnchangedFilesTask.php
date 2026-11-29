@@ -157,6 +157,7 @@ class MyRemoveUnchangedFilesTask extends Task
             'public_html/siteconfig.php',
             'system/lib-custom.php',
             'public_html/filemanager/config/filemanager.config.json',
+            'public_html/sitemap.xml',
         ];
 
         $this->filesToInclude = array_filter(
