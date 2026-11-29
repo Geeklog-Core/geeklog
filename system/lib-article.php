@@ -1206,6 +1206,10 @@ function STORY_updateLastArticlePublished()
     $sql = "SELECT date FROM {$_TABLES['stories']} WHERE draft_flag = 0 AND date <= NOW() AND perm_anon > 0 ORDER BY date DESC LIMIT 1";
     $result = DB_query($sql);
 
+    if ($result === false) {
+        return;
+    }
+
     $A = DB_fetchArray($result);
     // No published articles remain: reset the stored date instead of
     // accessing an array offset on false.
