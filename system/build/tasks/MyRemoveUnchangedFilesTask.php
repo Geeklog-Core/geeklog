@@ -141,6 +141,33 @@ class MyRemoveUnchangedFilesTask extends Task
 
         exec(sprintf('git diff --name-only --diff-filter=ACMR %s %s', $this->previousVersionSHA, $this->currentVersionSHA), $lines);
         $this->filesToInclude = array_filter($lines, [$this, 'shouldInclude']);
+        // Always distribute release manifests and the GPL license.
+        $this->filesToInclude = array_merge(
+            $this->filesToInclude,
+            [
+                'public_html/docs/changed-files',
+                'public_html/docs/removed-files',
+                'public_html/docs/license',
+            ]
+        );
+
+        // Preserve existing site configuration and operational data.
+        $protectedFiles = [
+            'db-config.php',
+            'public_html/siteconfig.php',
+            'system/lib-custom.php',
+            'public_html/filemanager/config/filemanager.config.json',
+        ];
+
+        $this->filesToInclude = array_filter(
+            $this->filesToInclude,
+            function ($path) use ($protectedFiles) {
+                return !in_array($path, $protectedFiles, true)
+                    && strpos($path, 'logs/') !== 0
+                    && strpos($path, 'backups/') !== 0;
+            }
+        );
+
         $this->removeUnnecessaryFiles($this->dstDir);
 
         // Create the 'removed-files' file

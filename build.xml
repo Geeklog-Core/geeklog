@@ -79,6 +79,10 @@
                 <exclude name=".git"/>
                 <exclude name=".git/**"/>
                 <exclude name=".gitignore"/>
+                <exclude name=".github"/>
+                <exclude name=".github/**"/>
+                <exclude name="tools"/>
+                <exclude name="tools/**"/>
                 <exclude name=".idea"/>
                 <exclude name=".idea/**"/>
                 <exclude name="build"/>
@@ -114,7 +118,7 @@
 
         <!-- Change permissions -->
         <echo msg="Changing directory and file permissions..."/>
-        <chmod file="${dstDir}/db-config.php" mode="${perm_file_w}"/>
+        <chmod file="${dstDir}/db-config.php" mode="0660"/>
         <chmod file="${dstDir}/cron-emailgeeklogdailydigest" mode="${perm_file_x}"/>
 		<chmod file="${dstDir}/cron-emailgeeklogdatabasebackup" mode="${perm_file_x}"/>
         <chmod file="${dstDir}/backups" mode="${perm_dir_w}"/>
@@ -161,7 +165,7 @@
         <chmod file="${dstDir}/public_html/images/_thumbs/articles" mode="${perm_dir_w}"/>
         <chmod file="${dstDir}/public_html/images/_thumbs/userphotos" mode="${perm_dir_w}"/>
         <chmod file="${dstDir}/public_html/filemanager/config/filemanager.config.json" mode="${perm_file_w}"/>
-        <chmod file="${dstDir}/public_html/siteconfig.php" mode="${perm_file_w}"/>
+        <chmod file="${dstDir}/public_html/siteconfig.php" mode="0660"/>
     </target>
 
     <!-- ============================== -->

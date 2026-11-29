@@ -13,6 +13,7 @@ abstract class MyTaskCommon
         'public_html/layout/glnet_curve',
         'system/build',
         'tests',
+        'tools/',
     ];
 
     /**
