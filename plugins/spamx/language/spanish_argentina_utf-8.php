@@ -3,10 +3,10 @@
 /**
  * File: spanish_argentina_utf-8.php
  * This is the Spanish language page for the Geeklog Spam-X Plug-in!
- * 
+ *
  * Copyright (C) 2004-2005 by the following authors:
  * Author        Tom Willett        tomw AT pigstye DOT net
- * 
+ *
  * Licensed under GNU General Public License
  *
  * $Id: spanish_utf-8.php,v 1.4 2008/05/02 15:08:10 dhaun Exp $
