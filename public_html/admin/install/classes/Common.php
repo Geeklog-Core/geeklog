@@ -17,7 +17,7 @@ use mysqli;
 abstract class Common
 {
     // Geeklog version
-    const GL_VERSION = '2.2.2';
+    const GL_VERSION = '2.2.3';
 
     // System requirements
     const SUPPORTED_PHP_VER = '5.6.4';
