@@ -245,9 +245,20 @@ class Upgrade extends Common
         if ($this->doDatabaseUpgrades($version)) {
             // #1255: Add the profile privacy option to existing Core sites.
             // Add only when missing; never reset an administrator's choice.
-            $config = config::get_instance();
-            $coreConfig = $config->get_config('Core');
-            if (!array_key_exists('profile_visibility', $coreConfig)) {
+            $result = DB_query(
+                "SELECT name FROM {$_TABLES['conf_values']}
+                 WHERE name = 'profile_visibility'
+                 AND group_name = 'Core'"
+            );
+
+            if (!$result) {
+                throw new \RuntimeException(
+                    'Unable to check profile_visibility configuration.'
+                );
+            }
+
+            if (DB_numRows($result) === 0) {
+                $config = config::get_instance();
                 $config->add('profile_visibility', 0, 'select',
                     4, 18, 47, 735, true, 'Core', 18);
             }
