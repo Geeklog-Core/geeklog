@@ -174,7 +174,7 @@ function install_config(ConfigInterface $c)
     $c->add('pingback_enabled',FALSE,'select',1,9,1,1110,TRUE, $me, 9);
     $c->add('pingback_excerpt',TRUE,'select',1,9,1,1120,TRUE, $me, 9);
     $c->add('pingback_self',0,'select',1,9,13,1130,TRUE, $me, 9);
-    $c->add('ping_enabled',TRUE,'select',1,9,1,1140,TRUE, $me, 9);
+    $c->add('ping_enabled',FALSE,'select',1,9,1,1140,TRUE, $me, 9);
 
     // Subgroup: Theme
     $c->add('sg_theme', NULL, 'subgroup', 2, 0, NULL, 0, TRUE, $me, 0);
