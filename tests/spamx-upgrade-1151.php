@@ -5,7 +5,11 @@
  * No database is modified; DB calls are mocked.
  */
 error_reporting(E_ALL);
-$_TABLES = array('spamx' => 'gl_spamx');
+$_TABLES = array(
+    'spamx' => 'gl_spamx',
+    'features' => 'gl_features',
+    'plugins' => 'gl_plugins'
+);
 $_SERVER['PHP_SELF'] = 'spamx-upgrade-1151.php';
 $GLOBALS['index_columns'] = array();
 $GLOBALS['queries'] = array();
