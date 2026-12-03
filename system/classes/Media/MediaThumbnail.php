@@ -22,13 +22,22 @@ class MediaThumbnail
             throw new \RuntimeException('This image cannot be previewed.');
         }
         $info = @getimagesize($source);
-        if (!$info || empty($info[0]) || empty($info[1]) || $info[0] > 10000
-            || $info[1] > 10000 || (float) $info[0] * $info[1] > 24000000) {
-            throw new \RuntimeException('Image dimensions exceed thumbnail safety limits.');
+        if ($info === false) {
+            throw new \RuntimeException('Unable to read image metadata.');
+        }
+        if (empty($info[0]) || empty($info[1])) {
+            throw new \RuntimeException('Invalid image dimensions.');
+        }
+        $dimensions = (int) $info[0] . 'x' . (int) $info[1];
+        if ($info[0] > 10000 || $info[1] > 10000 || (float) $info[0] * $info[1] > 24000000) {
+            throw new \RuntimeException('Image dimensions exceed thumbnail safety limits (' . $dimensions . ').');
         }
         $types = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, 18]; // WebP constant appears in PHP 7.1.
         if (!in_array($info[2], $types, true)) {
-            throw new \RuntimeException('Unsupported thumbnail format.');
+            throw new \RuntimeException('Unsupported thumbnail format (type ' . (int) $info[2] . ', ' . $dimensions . ').');
+        }
+        if ($info[2] === 18 && !function_exists('imagecreatefromwebp')) {
+            throw new \RuntimeException('GD WebP decoding is unavailable (' . $dimensions . ').');
         }
         // PHP < 7.1 cannot reliably identify WebP through getimagesize(); use PNG there.
         // On newer PHP, require both GD WebP encoding and decoding support.
@@ -73,7 +82,7 @@ class MediaThumbnail
                         $image = false;
                 }
                 if ($image === false) {
-                    throw new \RuntimeException('Unable to decode image preview.');
+                    throw new \RuntimeException('Unable to decode image preview (type ' . (int) $info[2] . ', ' . $dimensions . ').');
                 }
                 try {
                     $width = (int) $info[0];

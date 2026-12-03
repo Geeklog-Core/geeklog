@@ -211,7 +211,15 @@ try {
 } catch (RuntimeException $e) {
     $actionForLog = isset($action) ? $action : 'initialization';
     $usernameForLog = isset($_USER['username']) ? $_USER['username'] : '(unknown)';
-    COM_errorLog("Media Library {$actionForLog} failed for user {$usernameForLog}: " . $e->getMessage());
+    $thumbnailContext = '';
+    if ($actionForLog === 'thumbnail' && isset($source)) {
+        // Only log a validated source basename, never an absolute server path.
+        $name = preg_replace('/[\x00-\x1f\x7f]/', '?', basename($source));
+        $size = @filesize($source);
+        $thumbnailContext = ' [file=' . $name . ', size='
+            . ($size === false ? 'unknown' : $size . ' bytes') . ']';
+    }
+    COM_errorLog("Media Library {$actionForLog} failed for user {$usernameForLog}: " . $e->getMessage() . $thumbnailContext);
     $response = ['ok' => false, 'error' => $e->getMessage()];
     if (!empty($nextToken)) {
         $response['csrfToken'] = $nextToken;

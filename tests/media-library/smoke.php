@@ -65,6 +65,52 @@ try {
     if ($cached !== $target || $sameTag !== $etag) {
         throw new RuntimeException('Thumbnail cache not reused.');
     }
+    // Test an actual small WebP source, not just a PNG converted to WebP.
+    if (PHP_VERSION_ID >= 70100 && function_exists('imagewebp') && function_exists('imagecreatefromwebp')) {
+        $webp = $root . DIRECTORY_SEPARATOR . 'photo.webp';
+        $photo = imagecreatetruecolor(1200, 800);
+        imagefill($photo, 0, 0, imagecolorallocate($photo, 20, 80, 160));
+        $written = imagewebp($photo, $webp, 80);
+        imagedestroy($photo);
+        if (!$written || !is_file($webp) || filesize($webp) >= 300 * 1024) {
+            throw new RuntimeException('Unable to create small WebP fixture.');
+        }
+        $hash = hash_file('sha256', $webp);
+        list($webpThumb, $webpTag, $webpMime) = MediaThumbnail::generate($webp, $cache);
+        $webpInfo = getimagesize($webpThumb);
+        if (!$webpInfo || $webpInfo[0] !== 320 || $webpInfo[1] !== 213
+            || $webpMime !== 'image/webp' || hash_file('sha256', $webp) !== $hash) {
+            throw new RuntimeException('Small WebP thumbnail regression.');
+        }
+        echo "OK: 1200x800 WebP source thumbnail\n";
+    } else {
+        echo "SKIP: WebP source test requires PHP 7.1+ and GD WebP support\n";
+    }
+    $invalid = $root . DIRECTORY_SEPARATOR . 'invalid.webp';
+    file_put_contents($invalid, 'not an image');
+    try {
+        MediaThumbnail::generate($invalid, $cache);
+        throw new RuntimeException('Invalid image was accepted.');
+    } catch (RuntimeException $e) {
+        if ($e->getMessage() !== 'Unable to read image metadata.') {
+            throw $e;
+        }
+    }
+    $oversized = $root . DIRECTORY_SEPARATOR . 'oversized.png';
+    $header = file_get_contents($source);
+    $header = substr_replace($header, pack('N', 10001), 16, 4);
+    // Recalculate the IHDR checksum for the modified dimensions.
+    $header = substr_replace($header, pack('N', crc32(substr($header, 12, 17))), 29, 4);
+    file_put_contents($oversized, $header);
+    try {
+        MediaThumbnail::generate($oversized, $cache);
+        throw new RuntimeException('Oversized image was accepted.');
+    } catch (RuntimeException $e) {
+        if ($e->getMessage() !== 'Image dimensions exceed thumbnail safety limits (10001x480).') {
+            throw $e;
+        }
+    }
+    echo "OK: unreadable metadata and oversized dimensions distinguished\n";
     echo "OK: PHP " . PHP_VERSION . ", thumbnail " . $mime . ", access protections\n";
 } finally {
     $iterator = new RecursiveIteratorIterator(
