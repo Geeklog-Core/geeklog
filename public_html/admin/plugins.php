@@ -678,7 +678,7 @@ function plugin_show_uploadform($token)
 
     $plg_templates = COM_newTemplate(CTL_core_templatePath($_CONF['path_layout'] . 'admin/plugins'));
     $plg_templates->set_file('upload', 'upload.thtml');    
-    $plg_templates->set_var('start_block_editor', COM_startBlock('', '', COM_getBlockTemplate('_admin_block', 'header')));    
+    $plg_templates->set_var('start_block_editor', COM_startBlock($LANG32[39], '', COM_getBlockTemplate('_admin_block', 'header')));    
 
     // Check if all the requirements needed to upload a plugin are met
     $errors = plugin_upload_enabled();
