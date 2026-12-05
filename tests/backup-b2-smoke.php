@@ -65,7 +65,9 @@ try {
                 } else {
                     check($backup->performBackUp(), 'backup failed');
                 }
-                $path = $dir . '/' . $filename;
+                $files = glob($dir . '/*.sql*');
+                check(count($files) === 1, 'expected one backup file');
+                $path = $files[0];
                 $sql = $gzip ? gzdecode(file_get_contents($path)) : file_get_contents($path);
                 check(is_string($sql) && strpos($sql, 'Database Backup Finished.') !== false, 'incomplete backup');
                 check($db->multi_query($sql), 'restore failed: ' . $db->error);
