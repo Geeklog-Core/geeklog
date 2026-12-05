@@ -794,7 +794,7 @@ class Validator
         $_this->check = $check;
         $_this->regex = '/^(?:(?:ssl|tls):\/\/)?(?:' .
             $_this->__pattern['IPv4'] . '|\[' . $_this->__pattern['IPv6'] . '\]|' .
-            $_this->__pattern['hostname'] . ')(?::[1-9][0-9]{0,4})?$/D';
+            '(?i:' . $_this->__pattern['hostname'] . '))(?::[1-9][0-9]{0,4})?$/D';
         return $_this->_check();
     }
 
