@@ -78,7 +78,7 @@ $_CONF_VALIDATE['Core']['mail_settings[sendmail_path]'] = [
         $LANG_VALIDATION['mail_settings_sendmail_path'] : $LANG_VALIDATION['default'],
 ];
 $_CONF_VALIDATE['Core']['mail_settings[host]'] = [
-    'rule'    => 'url',
+    'rule'    => 'smtpHost',
     'message' => isset($LANG_VALIDATION['mail_settings_host']) ?
         $LANG_VALIDATION['mail_settings_host'] : $LANG_VALIDATION['default'],
 ];
