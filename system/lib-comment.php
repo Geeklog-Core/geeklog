@@ -3038,12 +3038,23 @@ function CMT_handleComment($mode = '', $type = '', $title = '', $sid = '', $form
             }
             $pid = $cid;
         }
+        // Check the item before displaying its comments, even if the request
+        // already supplied a title or a parent comment.
+        $itemTitle = PLG_getItemInfo($type, $sid, 'title');
+        if (!is_string($itemTitle) || $itemTitle === '') {
+            COM_handle404($_CONF['site_url'] . '/index.php');
+            return '';
+        }
+        if (!is_string($title)) {
+            COM_handle404($_CONF['site_url'] . '/index.php');
+            return '';
+        }
         if (($pid > 0) && empty($title)) {
             $atype = DB_escapeString($type);
             $title = DB_getItem($_TABLES['comments'], 'title', "(cid = {$pid}) AND (type = '{$atype}')");
         }
         if (empty($title)) {
-            $title = PLG_getItemInfo($type, $sid, 'title');
+            $title = $itemTitle;
             $title = str_replace('$', '&#36;', $title);
             // CMT_userComments expects non-htmlspecial chars for title...
             $title = str_replace('&amp;', '&', $title);
