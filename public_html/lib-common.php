@@ -446,9 +446,8 @@ if ($_CONF['theme_etag'] && !file_exists($_CONF['path_layout'] . 'style.css.php'
     // See if style.css.php file exists that is required
     $_CONF['theme_etag'] = false;
 }
-if (isset($theme_config['theme_path_site_logo']) && !empty($theme_config['theme_path_site_logo'])) {
-    $_CONF['path_site_logo'] = $theme_config['theme_path_site_logo'];
-}
+// Resolve the administrator's logo before considering a theme fallback.
+$themeLogo = isset($theme_config['theme_path_site_logo']) ? $theme_config['theme_path_site_logo'] : '';
 if (isset($theme_config['theme_plugins'])) {
     // EXPERIMENTAL for theme_gl_version v2.2.0 and higher (See Geeklog Core theme functions.php and theme_plugins for further explanation or  https://github.com/Geeklog-Core/geeklog/issues/767)
     $_CONF['theme_plugins'] = $theme_config['theme_plugins'];
@@ -473,6 +472,15 @@ $_SCRIPTS = new Resource($_CONF);
 if (empty($_IMAGE_TYPE)) {
     $_IMAGE_TYPE = 'gif';
 }
+
+$_CONF['path_site_logo'] = \Geeklog\SiteLogo::resolve(
+    $_CONF['path_html'],
+    isset($_CONF['path_site_logo']) ? $_CONF['path_site_logo'] : '',
+    $themeLogo,
+    $_CONF['theme'],
+    $_CONF['theme_geeklog_default'],
+    $_IMAGE_TYPE
+);
 
 // Ensure XHTML constant is defined to avoid problems elsewhere
 if (!defined('XHTML')) {
@@ -1601,7 +1609,7 @@ function COM_createHTMLDocument($content = '', $information = array())
 
     $page->set_var('welcome_msg', $welcome_msg);
     $page->set_var('datetime', $currentTime[0]);
-    $page->set_var('site_logo', $_CONF['layout_url'] . '/images/logo.' . $_IMAGE_TYPE);
+    $page->set_var('site_logo', htmlspecialchars(\Geeklog\SiteLogo::url($_CONF['site_url'], $_CONF['path_site_logo']), ENT_QUOTES, $_CONF['default_charset']));
     $page->set_var('theme', $_CONF['theme']);
     $page->set_var('datetime_html5', COM_strftime('%FT%T', $currentTime[1]));
 	$page->set_var('http_status_code', $httpStatus);
