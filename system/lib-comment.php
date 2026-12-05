@@ -3038,13 +3038,789 @@ function CMT_handleComment($mode = '', $type = '', $title = '', $sid = '', $form
             }
             $pid = $cid;
         }
+        // Check the item before displaying its comments, even if the request
+        // already supplied a title or a parent comment.
+        $itemTitle = PLG_getItemInfo($type, $sid, 'title');
+        if (!is_string($itemTitle) || $itemTitle === '') {
+            COM_handle404($_CONF['site_url'] . '/index.php');
+            return '';
+        }
+        if (!is_string($title)) {
+            COM_handle404($_CONF['site_url'] . '/index.php');
+            return '';
+        }
         if (($pid > 0) && empty($title)) {
             $atype = DB_escapeString($type);
             $title = DB_getItem($_TABLES['comments'], 'title', "(cid = {$pid}) AND (type = '{$atype}')");
         }
         if (empty($title)) {
-            $title = PLG_getItemInfo($type, $sid, 'title');
-            $title = str_replace('$', '&#36;', $title);
+            $title = $itemTitle;
+            $title = str_replace('
+            // CMT_userComments expects non-htmlspecial chars for title...
+            $title = str_replace('&amp;', '&', $title);
+            $title = str_replace('&quot;', '"', $title);
+            $title = str_replace('&lt;', '<', $title);
+            $title = str_replace('&gt;', '>', $title);
+        }
+
+        $retval .= CMT_userComments($sid, $title, $type, $order, $format, $pid, $cPage, ($pid > 0), false, 0);
+    }
+
+    switch ($commentMode) {
+        case $LANG03[28]: // Preview Changes (for edit)
+        case $LANG03[34]: // Preview Submission changes (for edit)
+        case $LANG03[14]: // Preview
+            $retval .= CMT_handlePreview(
+                $title, Geeklog\Input::post('comment'),
+                $sid, $pid, $type, $commentMode, $postMode, $format, $order, $cPage);
+            if ($is_comment_page) {
+                $retval = COM_createHTMLDocument($retval, array('pagetitle' => $LANG03[14]));
+            }
+            break;
+
+        case $LANG03[35]: // Submit Changes to Moderation table
+        case $LANG03[29]: // Submit Changes
+            if (SEC_checkToken()) {
+                $retval .= CMT_handleEditSubmit($commentMode);
+            } else {
+                COM_handle404($_CONF['site_url'] . '/index.php');
+            }
+            break;
+
+        case $LANG03[11]: // Submit new comment
+            $retval .= CMT_handleSubmit($title, $sid, $pid, $type, $postMode);
+            break;
+
+        case $LANG_ADMIN['delete']:
+        case 'delete': // Delete comment
+            if (SEC_checkToken()) {
+                $retval .= CMT_handleDelete($formType);
+            } else {
+                COM_handle404($_CONF['site_url'] . '/index.php');
+            }
+            break;
+
+        case 'view': // View comment by $cid
+            $retval .= CMT_handleView($format, $order, $cPage, true);
+            break;
+
+        case 'display': // View comment by $pid
+            $retval .= CMT_handleView($format, $order, $cPage, false);
+            break;
+
+        case 'report':
+            $retval .= CMT_handleReport($cid, $commentMode);
+            $retval = COM_createHTMLDocument($retval, array('pagetitle' => $LANG03[27]));
+            break;
+
+        case 'sendreport':
+            if (SEC_checkToken()) {
+                $retval .= CMT_handleReport($cid, $commentMode);
+            } else {
+                COM_handle404($_CONF['site_url'] . '/index.php');
+            }
+            break;
+
+        case 'editsubmission':
+            if (!SEC_hasRights('comment.moderate')) {
+                COM_handle404($_CONF['site_url'] . '/index.php');
+            }
+        // deliberate fall-through
+        case 'edit':
+            $retval .= CMT_handleEdit($commentMode, $format, $order, $cPage);
+            if ($is_comment_page) {
+                $retval = COM_createHTMLDocument($retval, array('pagetitle' => $LANG03[1]));
+            }
+            break;
+
+        case 'unsubscribe':
+            $key = Geeklog\Input::fGet('key');
+            if (!empty($key)) {
+                $key = DB_escapeString($key);
+                $cid = DB_getItem($_TABLES['commentnotifications'], 'cid', "deletehash = '{$key}'");
+
+                if (!empty($cid)) {
+                    $redirectUrl = $_CONF['site_url']
+                        . '/comment.php?mode=view&amp;cid=' . $cid
+                        . '&amp;format=nested&amp;msg=16';
+                    DB_delete($_TABLES['commentnotifications'], 'deletehash', $key, $redirectUrl);
+                    exit;
+                }
+            }
+
+            COM_handle404($_CONF['site_url'] . '/index.php');
+            break;
+
+        case $LANG_ADMIN['cancel']:
+            if ($formType === 'editsubmission') {
+                COM_redirect($_CONF['site_admin_url'] . '/moderation.php');
+            } else {
+                $retval .= CMT_handleCancel();  // moved to function for readability
+            }
+            break;
+
+        default: // New Comment or Reply Comment
+            // Figure out title of new comment
+            if (($pid > 0) && empty($title)) {
+                $atype = DB_escapeString($type);
+                $title = DB_getItem($_TABLES['comments'], 'title', "(cid = $pid) AND (type = '{$atype}')");
+            }
+            if (empty($title)) {
+                $title = PLG_getItemInfo($type, $sid, 'title');
+
+                // Check title, if for some reason blank assume no access allowed to plugin item (therefore cannot add comment) so error 404
+                if (is_array($title) || empty($title) || ($title == false)) {
+                    if ($_COMMENT_DEBUG) {
+                        COM_errorLog("CMT_handleComment(): {$_USER['uid']} from " . \Geeklog\IP::getIPAddress() . " tried to create a new comment (or new reply) without proper permission for the {$type} with id {$sid}.");
+                    }
+                    COM_handle404($_CONF['site_url'] . '/index.php');
+                }
+                $title = str_replace('$', '&#36;', $title);
+                // CMT_commentForm expects non-htmlspecial chars for title...
+                $title = str_replace('&amp;', '&', $title);
+                $title = str_replace('&quot;', '"', $title);
+                $title = str_replace('&lt;', '<', $title);
+                $title = str_replace('&gt;', '>', $title);
+            }
+
+            $retval .= CMT_handlePreview(
+                $title, '',
+                $sid, $pid, $type, $commentMode, $postMode, $format, $order, $cPage);
+            if ($is_comment_page) {
+                $noIndex = '<meta name="robots" content="noindex"' . XHTML . '>';
+                $retval = COM_createHTMLDocument($retval, array('pagetitle' => $LANG03[1], 'headercode' => $noIndex));
+            }
+            break;
+
+    }
+
+    return $retval;
+}
+
+/**
+ * Check if we're on Geeklog's comment page
+ *
+ * @return boolean  true: on comment page, false: on other page
+ */
+function CMT_isCommentPage()
+{
+    static $result;
+
+    if (!isset($result)) {
+        $parts = explode('/', $_SERVER['PHP_SELF']);
+        $page = array_pop($parts);
+        $result = ($page === 'comment.php');
+    }
+
+    return $result;
+}
+
+/**
+ * Get URL of location where comment is displayed for item.
+ * Plugins that supports comments must support PLG_getItemInfo
+ *
+ * @param   string $type Plugin
+ * @param   string $id Id of plugin item
+ * @return  array    URL to plugin item where comment is found
+ * @see     function PLG_getItemInfo
+ */
+function CMT_getCommentUrlId($type, $id)
+{
+    global $_CONF, $_TABLES;
+
+    // #Issue #1022 to fix articles with multiple pages and where comments are located
+    // Need to add extra field to this function but still support old function until Geeklog v3.0.0
+    // When Geeklog v3.0.0 remember to remove extra code in PLG_getCommentUrlId
+    $function = 'plugin_getcommenturlid_' . $type;
+    if (function_exists($function)) {
+        $fct = new ReflectionFunction($function);
+        if ($fct->getNumberOfRequiredParameters() == 0) {
+            COM_deprecatedLog(__FUNCTION__, '2.2.1', '3.0.0', 'plugin_getcommenturlid_' . $type . " will require a id field passed to it");
+
+            if ($type == 'article') {
+                $retval[0] = COM_buildURL($_CONF['site_url'] . '/article.php');
+                $retval[1] = 'story';
+            } else {
+                $retval = PLG_getCommentUrlId($type, '');
+            }
+
+            list($plgurl, $plgid) = $retval;
+            $retval = "$plgurl?$plgid=$id";
+        } else {
+            $retval = PLG_getCommentUrlId($type, $id);
+
+            // Backup support if plugin doesn't have plugin_getcommenturlid_foo function as in most cases this would work
+            if (empty($retval)) {
+                $retval = PLG_getItemInfo($type, $id, 'url');
+            }
+        }
+		
+		return $retval;
+    }
+}
+
+/*
+ * Implement *some* of the Plugin API functions for comments. While comments
+ * aren't a plugin (and likely never will be), implementing some of the API
+ * functions here will save us from doing special handling elsewhere.
+ */
+
+/**
+ * Do we support comment feeds? (use plugin api)
+ *
+ * @return   array   id/name pairs of all supported feeds
+ */
+function plugin_getfeednames_comment()
+{
+    global $_TABLES, $LANG33;
+
+    $feeds = array();
+
+    $feeds[] = array('id' => 'all', 'name' => $LANG33[23]);
+
+    $result = DB_query("SELECT tid, topic FROM {$_TABLES['topics']} " . COM_getPermSQL('AND') . " ORDER BY topic ASC");
+    $num = DB_numRows($result);
+
+    if ($num > 0) {
+        for ($i = 0; $i < $num; $i++) {
+            $A = DB_fetchArray($result);
+            $feeds[] = array('id' => $A['tid'], 'name' => $A['topic']);
+        }
+    }
+
+    return $feeds;
+}
+
+/**
+ * Provide feed data
+ *
+ * @param    int    $feed feed ID
+ * @param    string $link
+ * @param    string $update
+ * @return   array          feed entries
+ */
+function plugin_getfeedcontent_comment($feed, &$link, &$update)
+{
+    global $_CONF, $_TABLES;
+
+    $result = DB_query("SELECT topic,limits,content_length FROM {$_TABLES['syndication']} WHERE fid = '$feed'");
+    $S = DB_fetchArray($result);
+
+    // If topic is all then make it root so all topics are returned (since articles cannot belong to all topics)
+    if ($S['topic'] == TOPIC_ALL_OPTION OR empty($S['topic'])) {
+        $S['topic'] = TOPIC_ROOT;
+    }
+
+    // Retrieve list of inherited topics for anonymous user
+    $tid_list = TOPIC_getChildList($S['topic'], 1);
+
+    $sql = "SELECT c.cid, c.sid, c.title as title, c.comment, UNIX_TIMESTAMP(c.date) AS modified, "
+        . " s.title as article_title, c.uid, s.uid as article_author "
+        . "FROM {$_TABLES['comments']} c, {$_TABLES['stories']} s, {$_TABLES['topic_assignments']} ta "
+        . "WHERE (s.draft_flag = 0) AND (s.date <= NOW()) "
+        . COM_getPermSQL('AND', 1, 2, 's')
+        . " AND ta.type = 'article' AND ta.id = s.sid "
+        . " AND c.type = 'article' AND s.sid = c.sid "
+        . "AND (ta.tid IN({$tid_list}) AND (ta.inherit = 1 OR (ta.inherit = 0 AND ta.tid = '{$S['topic']}'))) "
+        . "GROUP BY c.cid, c.sid, c.title, c.comment, UNIX_TIMESTAMP(c.date), s.title, c.uid, s.uid "
+        . "ORDER BY modified DESC  LIMIT 0, {$S['limits']} ";
+
+    $result = DB_query($sql);
+
+    $content = array();
+    $cids = array();
+    $numRows = DB_numRows($result);
+
+    for ($i = 0; $i < $numRows; $i++) {
+        $row = DB_fetchArray($result);
+        $cids[] = $row['cid'];
+
+        $title = stripslashes($row['title']);
+        $body = stripslashes($row['comment']);
+        if ($S['content_length'] > 1) {
+            $body = SYND_truncateSummary($body, $S['content_length']);
+        }
+        $articleLink = COM_buildURL($_CONF['site_url'] . "/article.php?story={$row['sid']}");
+
+        $link = $_CONF['site_url'] . "/comment.php?mode=view&cid={$row['cid']}";
+        $articleTitle = $row['article_title'];
+
+        if ($_CONF['comment_feeds_article_tag_position'] !== 'none') {
+            $articleAuthor = sprintf($_CONF['comment_feeds_article_author_tag'],
+                $_CONF['site_url'] . '/users.php?mode=profile&uid=' . $row['article_author'],
+                COM_getDisplayName($row['article_author']));
+            $commentAuthor = sprintf($_CONF['comment_feeds_comment_author_tag'],
+                $_CONF['site_url'] . '/users.php?mode=profile&uid=' . $row['uid'],
+                COM_getDisplayName($row['uid']));
+            $magicTag = sprintf($_CONF['comment_feeds_article_tag'], $articleLink, $articleTitle, $articleAuthor, $commentAuthor);
+
+            if ($_CONF['comment_feeds_article_tag_position'] === 'start') {
+                $body = $magicTag . $body;
+            } else {
+                $body .= $magicTag;
+            }
+        }
+
+        $content[] = array(
+            'title'   => $title,
+            'summary' => $body,
+            'link'    => $link,
+            'uid'     => $row['uid'],
+            'author'  => COM_getDisplayName($row['uid']),
+            'date'    => $row['modified'],
+            'format'  => 'html',
+        );
+    }
+
+    $link = $_CONF['site_url'];
+    $update = implode(',', $cids);
+
+    return $content;
+}
+
+/**
+ * Checking if comment feeds are up to date
+ *
+ * @param    int    $feed          id of feed to be checked
+ * @param    string $topic         topic
+ * @param    string $update_data   data describing current feed contents
+ * @param    string $limit         number of entries or number of hours
+ * @param    string $updated_type  (optional) type of feed to be updated
+ * @param    string $updated_topic (optional) feed's "topic" to be updated
+ * @param    string $updated_id    (optional) id of entry that has changed
+ * @return   bool                  true: feed data is up to date; false: isn't
+ */
+function plugin_feedupdatecheck_comment($feed, $topic, $update_data, $limit, $updated_type = '', $updated_topic = '', $updated_id = '')
+{
+    global $_TABLES, $_TOPICS;
+
+    if ($updated_type !== 'comment') {
+        // we're not interested
+        $updated_type = '';
+        $updated_topic = '';
+        $updated_id = '';
+    }
+
+    /* Original
+    $sql = "SELECT c.cid, UNIX_TIMESTAMP(c.date) AS modified "
+           ." FROM {$_TABLES['comments']} as c "
+           ." JOIN {$_TABLES['stories']} as s ON s.sid = c.sid "
+           ." JOIN {$_TABLES['topics']} as t ON t.tid = s.tid "
+           .COM_getPermSQL('WHERE', 1, 2, 's')
+           .COM_getPermSQL('AND', 1, 2, 't')
+           ." AND type='article' ";
+   */
+
+    /*
+    if( $topic != 'all' )
+    {
+        $sql .= " AND topic='{$topic}' ";
+    } */
+
+
+    // If topic is all then make it root so all topics are returned (since articles cannot belong to all topics)
+    if ($topic == TOPIC_ALL_OPTION || empty($topic)) {
+        $topic = TOPIC_ROOT;
+    }
+
+    // Retrieve list of inherited topics for anonymous user
+    $tid_list = TOPIC_getChildList($topic, 1);
+
+    $sql = "SELECT c.cid, UNIX_TIMESTAMP(c.date) AS modified "
+        . "FROM {$_TABLES['comments']} c, {$_TABLES['stories']} s, {$_TABLES['topic_assignments']} ta "
+        . "WHERE (s.draft_flag = 0) AND (s.date <= NOW()) "
+        . COM_getPermSQL('AND', 1, 2, 's')
+        . " AND ta.type = 'article' AND ta.id = s.sid "
+        . " AND c.type = 'article' AND s.sid = c.sid "
+        . "AND (ta.tid IN({$tid_list}) AND (ta.inherit = 1 OR (ta.inherit = 0 AND ta.tid = '{$topic}'))) "
+        . "GROUP BY c.cid, UNIX_TIMESTAMP(c.date) "
+        . "ORDER BY modified DESC  LIMIT 0, {$limit} ";
+
+    $result = DB_query($sql);
+    $num = DB_numRows($result);
+
+    $cids = array();
+    for ($i = 0; $i < $num; $i++) {
+        $A = DB_fetchArray($result);
+
+        if ($A['cid'] == $updated_id) {
+            // this feed has to be updated - no further checks needed
+            return false;
+        }
+
+        $cids[] = $A['cid'];
+    }
+    $current = implode(',', $cids);
+
+    return ($current == $update_data);
+}
+
+/**
+ * This function counts the number of comments this type of item has
+ *
+ * @param    string $sid   ID of item in question
+ * @param    string $type  Type of item (i.e. article, photo, etc)
+ * @return   int           Number of comments
+ */
+function CMT_commentCount($sid, $type)
+{
+    global $_TABLES;
+
+    $nrows = DB_count($_TABLES['comments'], array('sid', 'type'),
+        array($sid, $type));
+
+    return $nrows;
+}
+
+/**
+ * Did user create any comments
+ *
+ * @return   string   number of comments user contributed. If nothing leave blank
+ */
+function plugin_usercontributed_comment($uid)
+{
+    global $_TABLES, $LANG03;
+
+    $retval = '';
+
+    // Include comments and comment submissions
+    $count = DB_getItem($_TABLES['comments'], 'COUNT(uid)', "uid = {$uid}") + DB_getItem($_TABLES['commentsubmissions'], 'COUNT(uid)', "uid = {$uid}");
+
+    if ($count > 0) {
+        $retval = str_replace('%s', $count, $LANG03['num_comments']);
+    }
+
+    return $retval;
+}
+
+/**
+ * Find out Likes plural label for item
+ *
+ * @return   string 	Plural name of item that can be liked or disliked
+ */
+function plugin_likeslabel_comment($sub_type)
+{
+    global $LANG_LIKES;
+
+    return $LANG_LIKES['comments'];
+}
+
+/**
+ * Is Likes system enabled for comments
+ *
+ * @return   int    0 = disabled, 1 = Likes and Dislikes, 2 = Likes only
+ */
+function plugin_likesenabled_comment($sub_type, $id)
+{
+    global $_CONF;
+
+    return $_CONF['likes_comments'];
+}
+
+/**
+ * Can user perform a like action on item
+ * Need to check not only likes enabled for item but same owner and read permissions to item
+ * Note: $Id is filtered as a string by likes.php.
+ *       If needed do additional checks here (like if you need a numeric value)
+ *       but you cannot change the value of id since it will not change in the original calling function
+ *
+ * @return   bool
+ */
+function plugin_canuserlike_comment($sub_type, $id, $uid, $ip)
+{
+    global $_CONF, $_TABLES;
+
+    $retval = false;
+
+    if ($_CONF['likes_comments'] > 0) {
+    	// Make sure $id is just a number as comment id is numeric
+        // Cannot change id in this function, since the id from the calling function is used else where
+    	if (strval((int) $id) == $id) {
+            $sql = "SELECT c.type, c.sid, c.uid, i.ipaddress FROM {$_TABLES['comments']} AS c "
+                . "LEFT JOIN {$_TABLES['ip_addresses']} AS i "
+                . "ON c.seq = i.seq "
+                . "WHERE c.cid = " . $id;
+            $result = DB_query($sql);
+            if (DB_numRows($result) > 0) {
+                list ($type, $sid, $owner_id, $owner_ip) = DB_fetchArray($result);
+                // check item for read permissions and comments enabled for it
+                $commentCode = COMMENT_CODE_DISABLED;
+                $function = 'plugin_commentenabled_' . $type;
+                if (function_exists($function)) {
+                    // CommentCode: COMMENT_CODE_ENABLED (0), COMMENT_CODE_DISABLED (-1), COMMENT_CODE_CLOSED (1)
+                    $commentCode = PLG_commentEnabled($type, $sid);
+                } else {
+                    COM_deprecatedLog('plugin_getiteminfo_' . $type, '2.2.1', '3.0.0', 'plugin_commentenabled_' . $type . " is now required to check if comments are enabled for a plugin item.");
+                    // This way will be depreciated as of Geeklog v3.0.0
+                    // check item for read permissions at least
+                    if (!empty(PLG_getItemInfo($type, $sid, 'url'))) {
+                        $commentCode = COMMENT_CODE_ENABLED;
+                    }
+                }
+
+                if ($commentCode == COMMENT_CODE_ENABLED) {
+                    // Make sure owner of comment and user not the same
+                    if ($owner_id != $uid) {
+                        $retval = true;
+                    } elseif ($uid == 1 AND $owner_id == 1 AND $ip != $owner_ip) {
+                        $retval = true;
+                    }
+                }
+            }
+        }
+    }
+
+    return $retval;
+}
+
+/**
+ * Get URL for item like is for
+ * Note: $Id is filtered as a string by likes.php.
+ *       If needed do additional checks here (like if you need a numeric value)
+ *       but you cannot change the value of id since it will not change in the original calling function
+ *
+ * @return   string    URL of item like is for
+ */
+function plugin_getItemLikeURL_comment($sub_type, $id)
+{
+    global $_CONF, $_TABLES;
+
+    $retval = '';
+
+    if ($_CONF['likes_comments'] > 0) {
+        // Make sure $id is just a number as comment id is numeric
+        // Cannot change id in this function, since the id from the calling function is used else where
+        if (strval((int) $id) == $id) {
+            $sql = "SELECT type, sid FROM {$_TABLES['comments']} WHERE cid = " . $id;
+            $result = DB_query($sql);
+            if (DB_numRows($result) > 0) {
+                list ($type, $sid) = DB_fetchArray($result);
+                // check item for read permissions and comments enabled for it
+                $commentAccess = COMMENT_CODE_DISABLED;
+                $function = 'plugin_commentenabled_' . $type;
+                if (function_exists($function)) {
+                    // CommentCode: COMMENT_CODE_ENABLED (0), COMMENT_CODE_DISABLED (-1), COMMENT_CODE_CLOSED (1)
+                    $commentAccess = PLG_commentEnabled($type, $sid);
+                } else {
+                    COM_deprecatedLog('plugin_getiteminfo_' . $type, '2.2.1', '3.0.0', 'plugin_commentenabled_' . $type . " is now required to check if comments are enabled for a plugin item.");
+                    // This way will be depreciated as of Geeklog v3.0.0
+                    // check item for read permissions at least
+                    if (!empty(PLG_getItemInfo($type, $sid, 'url'))) {
+                        $commentAccess = COMMENT_CODE_ENABLED;
+                    }
+                }
+
+                if ($commentAccess == COMMENT_CODE_ENABLED) {
+                    $retval = CMT_getCommentUrlId($type, $sid);
+                }
+            }
+        }
+    }
+
+    return $retval;
+}
+
+/**
+ * Return information for a comment
+ *
+ * @param    string $cid		comment ID or '*'
+ * @param    string $what    	comma-separated list of properties
+ * @param    int    $uid     	user ID or 0 = current user
+ * @param    array  $options 	(reserved for future extensions)
+ * @return   mixed              string or array of strings with the information
+ */
+function plugin_getiteminfo_comment($cid, $what, $uid = 0, $options = array())
+{
+    global $_CONF, $_TABLES;
+
+    // parse $what to see what we need to pull from the database
+    $properties = explode(',', $what);
+    $fields = [];
+	$fields[] = 'cid';
+	$fields[] = 'type';
+	$fields[] = 'sid AS itemID';
+    foreach ($properties as $p) {
+        switch ($p) {
+            case 'date-created':
+                $fields[] = 'UNIX_TIMESTAMP(created) AS c_unixdate';
+                break;
+
+            case 'description':
+            case 'excerpt':
+                $fields[] = 'comment';
+                break;
+
+            case 'id':
+                // Already grabbing it
+                break;
+
+            case 'title':
+                $fields[] = 'title';
+                break;
+				
+            case 'likes':
+				// Likes comment setting is a global variable and not an item per item setting
+                $fields[] = $_CONF['likes_comments'] . ' AS likes';
+                $groupby_fields[] = 'likes';
+                break;	
+
+            case 'url':
+                // needed for $cid == '*', but also in case we're only requesting
+                // the URL (so that $fields isn't empty)
+                $fields[] = 'cid';
+                break;
+
+            default:
+                // nothing to do
+                break;
+        }
+    }
+
+    $fields = array_unique($fields);
+
+    if (count($fields) == 0) {
+        $retval = array();
+
+        return $retval;
+    }
+
+    // prepare SQL request
+	$where = "";
+    if ($cid != '*') {
+        $where = " WHERE (cid = '" . DB_escapeString($cid) . "')";
+    }
+
+    $sql = "SELECT " . implode(',', $fields)
+        . " FROM {$_TABLES['comments']}" . $where;
+    if ($cid != '*') {
+        $sql .= ' LIMIT 1';
+    }
+
+    $result = DB_query($sql);
+    $numRows = DB_numRows($result);
+
+    $retval = array();
+    for ($i = 0; $i < $numRows; $i++) {
+        $A = DB_fetchArray($result);
+		
+		// Can't check permission in above SQL for read access to item of comment and if comment is enabled so do it now
+		// check item for read permissions and comments enabled for it
+		$commentAccess = COMMENT_CODE_DISABLED;
+		$type = $A['type'];
+		$function = 'plugin_commentenabled_' . $type;
+		if (function_exists($function)) {
+			// CommentCode: COMMENT_CODE_ENABLED (0), COMMENT_CODE_DISABLED (-1), COMMENT_CODE_CLOSED (1)
+			$commentAccess = PLG_commentEnabled($type, $A['itemID'], $uid);
+		} else {
+			COM_deprecatedLog('plugin_getiteminfo_' . $type, '2.2.1', '3.0.0', 'plugin_commentenabled_' . $type . " is now required to check if comments are enabled for a plugin item.");
+			// This way will be depreciated as of Geeklog v3.0.0
+			// check item for read permissions at least
+			if (!empty(PLG_getItemInfo($type, $A['itemID'], 'url', $uid))) {
+				$commentAccess = COMMENT_CODE_ENABLED;
+			}
+		}
+
+		// CommentCode: COMMENT_CODE_ENABLED (0), COMMENT_CODE_DISABLED (-1), COMMENT_CODE_CLOSED (1)
+		if ($commentAccess != COMMENT_CODE_DISABLED) { // enabled and closed is allowed since readable
+			$props = array();
+			foreach ($properties as $p) {
+				switch ($p) {
+					case 'date-created':
+						$props['date'] = $A['c_unixdate'];
+						break;
+
+					case 'description':
+					case 'excerpt':
+						// Comments really should a postmode that is saved with the comment (ie store either 'html' or 'plaintext') but they don't so lets figure out if comment is html by searching for html tags
+						if (preg_match('/<.*>/', $A['comment']) == 0) {
+							$A['comment'] = COM_nl2br($A['comment']);
+						}
+
+						$A['comment'] = str_replace('$', '&#36;', $A['comment']);
+						$A['comment'] = str_replace('{', '&#123;', $A['comment']);
+						$A['comment'] = str_replace('}', '&#125;', $A['comment']);
+
+						// Replace any plugin autotags
+						$A['comment'] = PLG_replaceTags($A['comment'], '', false, 'comment', $A['cid']);
+						
+						$props[$p] = $A['comment'];
+						break;
+
+					case 'id':
+						$props['id'] = $A['cid'];
+						break;
+
+					case 'title':
+						$props['title'] = stripslashes($A['title']);
+						break;
+						
+					case 'likes':
+						$props['likes'] = $A['likes'];
+						break;						
+
+					case 'url':
+						$props['url'] = $_CONF['site_url'] . "/comment.php?mode=view&cid={$A['cid']}";
+						break;
+
+					default:
+						// return empty string for unknown properties
+						$props[$p] = '';
+						break;
+				}
+			}
+
+			$mapped = array();
+			foreach ($props as $key => $value) {
+				if ($cid == '*') {
+					if ($value != '') {
+						$mapped[$key] = $value;
+					}
+				} else {
+					$mapped[] = $value;
+				}
+			}
+
+			if ($cid == '*') {
+				$retval[] = $mapped;
+			} else {
+				$retval = $mapped;
+				break;
+			}
+		}
+    }
+
+    if (($cid != '*') && (count($retval) == 1)) {
+        $retval = $retval[0];
+    }
+
+    return $retval;
+}
+
+/**
+ * A user is about to be deleted. Update ownership of any comments owned
+ * by that user or delete them.
+ *
+ * @param   int $uid User id of deleted user
+ */
+function plugin_user_delete_comment($uid)
+{
+    global $_TABLES, $_CONF;
+	
+	// Delete any submission records
+	DB_delete($_TABLES['commentsubmissions'], 'uid', $uid);
+	
+    if (DB_count($_TABLES['comments'], 'uid', $uid) == 0) {
+        // there are no comments owned by this user
+        return;
+    }
+
+    DB_query("UPDATE {$_TABLES['comments']} SET uid = 1 WHERE uid = $uid");
+
+	// Delete Comment related records
+	DB_delete($_TABLES['commentedits'], 'uid', $uid);
+	DB_delete($_TABLES['commentnotifications'], 'uid', $uid);
+}
+, '&#36;', $title);
             // CMT_userComments expects non-htmlspecial chars for title...
             $title = str_replace('&amp;', '&', $title);
             $title = str_replace('&quot;', '"', $title);
