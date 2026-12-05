@@ -1,0 +1,21 @@
+name: Block CSS fields regression #1039
+on:
+  push:
+    branches:
+      - fix/1039-block-css-form
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['5.6', '8.1', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: php -l public_html/admin/block.php
+      - run: php tests/block-css-form-1039.php
