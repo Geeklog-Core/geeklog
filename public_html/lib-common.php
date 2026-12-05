@@ -4867,6 +4867,7 @@ function COM_allowedHTML($permissions = 'story.edit', $list_only = false, $filte
     global $_CONF, $LANG01;
 
     $has_list = false;
+    $html_restricted = false;
     if ((SEC_hasRights('htmlfilter.skip') || (isset($_CONF['skip_html_filter_for_root']) &&
                 ($_CONF['skip_html_filter_for_root'] == 1) &&
                 SEC_inGroup('Root'))) || ($filter_html_flag == 0)
@@ -4874,11 +4875,13 @@ function COM_allowedHTML($permissions = 'story.edit', $list_only = false, $filte
         $description = $LANG01[123]; // All HTML is allowed
         if (in_array($post_mode, array('plaintext', 'wikitext'))) {
             $description = $LANG01[131]; // No HTML is allowed
+            $html_restricted = true;
         }
     } elseif (($filter_html_flag == 2) ||
         in_array($post_mode, array('plaintext', 'wikitext'))
     ) {
         $description = $LANG01[131]; // No HTML is allowed
+        $html_restricted = true;
     } else {
         $has_list = true;
         $description = $LANG01[31];  // Allowed HTML Tags:
@@ -4913,6 +4916,7 @@ function COM_allowedHTML($permissions = 'story.edit', $list_only = false, $filte
         'list_only' => $list_only,
         'post_mode_class' => $class,
         'html_description' => $description,
+        'html_restricted' => $html_restricted,
         'html_list' => $list
     ));
 

@@ -93,10 +93,10 @@
 <!-- BEGIN display-allowed-html -->
 <div dir="ltr" class="allowed_html_tags {post_mode_class} ">
     {!if list_only}{!else}
-    <span class="warningsmall">{html_description}</span>
+    <small><strong{!if html_restricted} class="warningsmall"{!endif}>{html_description}</strong></small>
     {!endif}
     {!if html_list}
-    <div class="warningsmall">{html_list}</div>
+    <div><small>{html_list}</small></div>
     {!endif}
 </div>
 <!-- END display-allowed-html -->
@@ -104,10 +104,10 @@
 <!-- BEGIN display-allowed-autotags -->
 <div dir="ltr" class="allowed_autotags">
     {!if list_only}{!else}
-    <span class="warningsmall">{autotags_description}</span>
+    <small><strong>{autotags_description}</strong></small>
     {!endif}
     {!if autotags_list}
-    <div class="warningsmall">{autotags_list}</div>
+    <div><small>{autotags_list}</small></div>
     {!endif}
 </div>
 <!-- END display-allowed-autotags -->
