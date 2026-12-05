@@ -735,6 +735,7 @@ function storyeditor($sid = '', $mode = '', $errormsg = '')
     }
     $allowed_html .= COM_allowedAutotags(false, $allowed_tags);
     $story_templates->set_var('lang_allowed_html', $allowed_html);
+    $image_form = '';
     if ($_CONF['maximagesperarticle'] > 0) {
         $story_templates->set_block('editor', 'image-form');
         $story_templates->set_block('editor', 'image-form-elements');
