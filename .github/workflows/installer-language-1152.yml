@@ -1,0 +1,28 @@
+name: Installer language key regression #1152
+on:
+  push:
+    branches:
+      - fix/1152-obsolete-installer-language-key
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['5.6', '8.1', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: |
+          for file in public_html/admin/install/language/*.php; do
+            php -l "$file" || exit 1
+          done
+          php -l system/build/lm/include/install.inc
+      - run: |
+          if grep -R -n -E '\$LANG_INSTALL[[:space:]]*\[[[:space:]]*92[[:space:]]*\]' public_html/admin/install system/build/lm; then
+            exit 1
+          fi
