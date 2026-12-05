@@ -209,7 +209,7 @@ function plugin_info_uninstalled($pi_name)
  */
 function changePluginStatus($plugin_name)
 {
-    global $_TABLES, $_DB_table_prefix;
+    global $_TABLES, $_DB_table_prefix, $_PLUGINS;
 
     if (!empty($plugin_name)) {
         // First find out the current state of the plugin
@@ -225,14 +225,24 @@ function changePluginStatus($plugin_name)
             PLG_enableStateChange($plugin_name, false);
             DB_change($_TABLES['plugins'], 'pi_enabled', 0,
                 'pi_name', $plugin_name);
-            PLG_pluginStateChange($plugin_name, 'disabled');
+            $status = 'disabled';
         } elseif ($plugin_is_enabled === '0') {
             // Enable plugin
             PLG_enableStateChange($plugin_name, true);
             DB_change($_TABLES['plugins'], 'pi_enabled', 1,
                 'pi_name', $plugin_name);
-            PLG_pluginStateChange($plugin_name, 'enabled');
+            $status = 'enabled';
+        } else {
+            return;
         }
+
+        // Callbacks must see the persisted plugin state in load order.
+        $result = DB_query("SELECT pi_name FROM {$_TABLES['plugins']} WHERE pi_enabled = 1 ORDER BY pi_load ASC");
+        $_PLUGINS = array();
+        while ($row = DB_fetchArray($result)) {
+            $_PLUGINS[] = $row['pi_name'];
+        }
+        PLG_pluginStateChange($plugin_name, $status);
     }
 }
 
