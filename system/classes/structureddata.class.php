@@ -277,7 +277,7 @@ class StructuredData
                                 $logo_path = rtrim($_CONF['path_html'], '/') . '/' . ltrim($_CONF['path_site_logo'], '/');
                                 $sizeAttributes = COM_getImgSizeAttributes($logo_path, false);
                                 if (is_array($sizeAttributes)) {
-                                    $logo_url = rtrim($_CONF['site_url'], '/') . '/' . ltrim($_CONF['path_site_logo'], '/');
+                                    $logo_url = \Geeklog\SiteLogo::url($_CONF['site_url'], $_CONF['path_site_logo']);
                                     $data['publisher']['logo'] = array(
                                         "@type"   => "ImageObject",
                                         "url"  => $logo_url,
