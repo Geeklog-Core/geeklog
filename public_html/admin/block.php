@@ -344,6 +344,13 @@ function editblock($bid = '')
         }
     }
 
+    // Restore submitted CSS fields when redisplaying a rejected save.
+    // The existing block access checks above must run first.
+    if (!empty($LANG_ADMIN['save']) && Geeklog\Input::post('mode') === $LANG_ADMIN['save']) {
+        $A['css_id'] = htmlspecialchars((string) Geeklog\Input::fPost('css_id', ''), ENT_QUOTES, COM_getCharset());
+        $A['css_classes'] = htmlspecialchars((string) Geeklog\Input::fPost('css_classes', ''), ENT_QUOTES, COM_getCharset());
+    }
+
     $token = SEC_createToken();
 
     $block_templates = COM_newTemplate(CTL_core_templatePath($_CONF['path_layout'] . 'admin/block'));
