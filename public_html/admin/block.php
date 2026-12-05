@@ -347,8 +347,10 @@ function editblock($bid = '')
     // Restore submitted CSS fields when redisplaying a rejected save.
     // The existing block access checks above must run first.
     if (!empty($LANG_ADMIN['save']) && Geeklog\Input::post('mode') === $LANG_ADMIN['save']) {
-        $A['css_id'] = htmlspecialchars((string) Geeklog\Input::fPost('css_id', ''), ENT_QUOTES, COM_getCharset());
-        $A['css_classes'] = htmlspecialchars((string) Geeklog\Input::fPost('css_classes', ''), ENT_QUOTES, COM_getCharset());
+        $cssId = Geeklog\Input::post('css_id', '');
+        $cssClasses = Geeklog\Input::post('css_classes', '');
+        $A['css_id'] = is_string($cssId) ? htmlspecialchars($cssId, ENT_QUOTES, COM_getCharset()) : '';
+        $A['css_classes'] = is_string($cssClasses) ? htmlspecialchars($cssClasses, ENT_QUOTES, COM_getCharset()) : '';
     }
 
     $token = SEC_createToken();
