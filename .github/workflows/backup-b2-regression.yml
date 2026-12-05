@@ -1,0 +1,34 @@
+name: Beta 2 backup regression
+on:
+  push:
+    branches: ['fix/b2-backup-batch-continuation']
+  workflow_dispatch:
+jobs:
+  backup-restore:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['5.6', '8.1', '8.5']
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: geeklog_backup_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, zlib
+      - run: php -l system/classes/dbbackup.class.php && php -l tests/backup-b2-smoke.php
+      - run: php tests/backup-b2-smoke.php batch
+        env:
+          GEEKLOG_BACKUP_TEST_DB: geeklog_backup_ci

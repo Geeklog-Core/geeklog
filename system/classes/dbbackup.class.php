@@ -426,14 +426,14 @@ class dbBackup
 
             $this->stow(" \n" . $insert . implode(', ', $values) . ');');
             $recordCounter++;
+            $sessionCounter++;
             $elapsedTime = time() - $timerStart;
-            if ($elapsedTime > $timeout || $sessionCounter > self::MAX_SESSION) {
+            if ($elapsedTime > $timeout || $sessionCounter >= self::MAX_SESSION) {
                 $this->close();
 
                 return [1, $sessionCounter, $recordCounter];
             }
 
-            $sessionCounter++;
         }
 
         // Create footer/closing comment in SQL-file
@@ -493,10 +493,19 @@ class dbBackup
         $structOnly = isset($_CONF['dbdump_tables_only']) && $_CONF['dbdump_tables_only'];
 
         foreach ($this->tablenames as $key => $table) {
-            $this->backupTable($table, $structOnly);
+            $start = 0;
+            do {
+                list($rc, $processed, $nextStart) = $this->backupTable($table, $structOnly, $start);
+                if ($rc === -2 || ($rc === 1 && $nextStart <= $start)) {
+                    return false;
+                }
+                $start = $nextStart;
+            } while ($rc === 1);
         }
 
-        $this->completeBackup();
+        if (!$this->completeBackup()) {
+            return false;
+        }
 
         return $this->backup_filename;
     }
