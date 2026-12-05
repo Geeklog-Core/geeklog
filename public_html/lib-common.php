@@ -1318,7 +1318,12 @@ function COM_createHTMLPrintableDocument($content = '', $information = array())
 	
 	$printTemplate->set_var('doctype', $docType . LB);
 	
-	$relLinks['canonical'] = '<link rel="canonical" href="' . $_CONF['site_url'] . '/"' . XHTML . '>';
+    $relLinks = array();
+    $canonicalURL = $printableURL !== '' ? $printableURL : $itemURL;
+    if ($canonicalURL !== '') {
+        $relLinks['canonical'] = '<link rel="canonical" href="' .
+            htmlspecialchars($canonicalURL, ENT_QUOTES, COM_getCharset(), false) . '"' . XHTML . '>';
+    }
     
 	$loggedInUser = !COM_isAnonUser();
     if ($loggedInUser || (($_CONF['loginrequired'] == 0) && ($_CONF['searchloginrequired'] == 0))) {
