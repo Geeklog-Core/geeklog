@@ -782,6 +782,23 @@ class Validator
     }
 
     /**
+     * Validate a single SMTP host with an optional PHPMailer TLS/SSL prefix.
+     */
+    public function smtpHost($check)
+    {
+        $_this = Validator::getInstance();
+        $_this->__populateIp();
+        if (!is_string($check)) {
+            return false;
+        }
+        $_this->check = $check;
+        $_this->regex = '/^(?:(?:ssl|tls):\/\/)?(?:' .
+            $_this->__pattern['IPv4'] . '|\[' . $_this->__pattern['IPv6'] . '\]|' .
+            '(?i:' . $_this->__pattern['hostname'] . '))(?::[1-9][0-9]{0,4})?$/D';
+        return $_this->_check();
+    }
+
+    /**
      * Checks that a value is a valid URL according to http://www.w3.org/Addressing/URL/url-spec.txt
      * The regex checks for the following component parts:
      * - a valid, optional, scheme
