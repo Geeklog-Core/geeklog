@@ -17,6 +17,7 @@ Allow: /*.css*
 Allow: /*.png*
 Allow: /*.jpg*
 Allow: /*.gif*
+Allow: /*.webp*
 
 Disallow: /admin/
 Disallow: /filemanager/
