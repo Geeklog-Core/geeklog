@@ -362,7 +362,12 @@ class Url
 		}
 
 		// Note: URL not clean/sanitized. If worried about embedded content in URL, calling function will need to perform the task using Url::cleanUrl($url)
-		$thisUrl = $protocol . $_SERVER['HTTP_HOST'] . $url_path;
+		$host = $_SERVER['HTTP_HOST'];
+        // Browsers omit the default port from HTTP(S) URLs and referrers.
+        // Preserve explicit non-default ports and bracketed IPv6 addresses.
+        $defaultPort = ($protocol === 'https://') ? '443' : '80';
+        $host = preg_replace('/^(\[[^\]]+\]|[^:]+):' . $defaultPort . '$/D', '$1', $host);
+        $thisUrl = $protocol . $host . $url_path;
 
         return $thisUrl;
     }
