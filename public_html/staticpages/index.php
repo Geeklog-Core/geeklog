@@ -65,11 +65,7 @@ if (isset($_REQUEST['order'])) {
     $comment_order = Geeklog\Input::fRequest('order');
     //$comment_mode = Geeklog\Input::fRequest('mode');
     $comment_mode = Geeklog\Input::fRequest('mode', Geeklog\Input::fRequest('format', ''));
-    if (isset($_REQUEST['cpage'])) {
-        $comment_page = Geeklog\Input::fRequest('cpage');
-    } else {
-        $comment_page = 1;
-    }
+    $comment_page = (int) Geeklog\Input::fRequest('cmt_page', Geeklog\Input::fRequest('cpage', 1));
     if ((strcasecmp($comment_order, 'ASC') != 0) &&
         (strcasecmp($comment_order, 'DESC') != 0)
     ) {
