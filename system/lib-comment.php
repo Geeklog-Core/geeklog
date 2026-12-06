@@ -48,6 +48,16 @@ if ($_CONF['allow_user_photo']) {
     require_once $_CONF['path_system'] . 'lib-user.php';
 }
 
+/**
+ * Use the namespaced page parameter for core comment views. Keep the
+ * legacy name for embedded third-party plugins until they are migrated.
+ */
+function CMT_pageParameter($type, $standalone = false)
+{
+    return ($standalone || in_array($type, array('article', 'staticpages', 'polls'), true))
+        ? 'cmt_page' : 'cpage';
+}
+
 define('COMMENT_ON_SAME_PAGE', ($_CONF['comment_on_same_page'] && !CMT_isCommentPage()));
 global $CMT_formVariablePrefix; // Need to do this as lib-comment is not always required where we think
 $CMT_formVariablePrefix = COMMENT_ON_SAME_PAGE ? 'cmt_' : ''; // this prefix is used in functions as a global variable in this library only
@@ -495,7 +505,7 @@ function CMT_getComment(&$comments, $mode, $type, $order, $delete_option = false
                 $editLink = $pluginUrl . '&amp;' . CMT_MODE . '=edit&amp;' . CMT_CID . '=' . $A['cid']
                     . '&amp;mode=' . $mode
                     . '&amp;order=' . $order
-                    . '&amp;cpage=' . $commentPage
+                    . '&amp;' . CMT_pageParameter($type) . '=' . $commentPage
                     . '#commenteditform';
             } else {
                 $editLink = $_CONF['site_url'] . '/comment.php?mode=edit&amp;cid=' . $A['cid'];
@@ -613,7 +623,7 @@ function CMT_getComment(&$comments, $mode, $type, $order, $delete_option = false
                     . '&amp;' . CMT_TYPE . '=' . $A['type']
                     . '&amp;mode=' . $mode
                     . '&amp;order=' . $order
-                    . '&amp;cpage=' . $commentPage
+                    . '&amp;' . CMT_pageParameter($type) . '=' . $commentPage
                     . '#commenteditform';
             } else {
                 $reply_link = $_CONF['site_url'] . '/comment.php?sid=' . $A['sid']
@@ -867,7 +877,7 @@ function CMT_userComments($sid, $title, $type = 'article', $order = '', $mode = 
             $pLink[0] .= "&amp;order=$order&amp;mode=$mode";
         }
         $pLink[1] = "#comments";
-        $page_str = "cpage=";
+        $page_str = CMT_pageParameter($type, $is_comment_page) . "=";
         $template->set_var('pagenav',
             COM_printPageNavigation($pLink, $page, $tot_pages, $page_str, false));
 
@@ -957,11 +967,9 @@ function CMT_commentForm($title, $comment, $sid, $pid, $type, $mode, $postMode, 
     }
 
     if (empty($page)) {
-        if (isset($_REQUEST['cpage'])) {
-            $page = (int) Geeklog\Input::fRequest('cpage', 0);
-            if (empty($page)) {
-                $page = 1;
-            }
+        $page = (int) Geeklog\Input::fRequest('cmt_page', Geeklog\Input::fRequest('cpage', 0));
+        if (empty($page)) {
+            $page = 1;
         }
     }
 
@@ -3013,12 +3021,9 @@ function CMT_handleComment($mode = '', $type = '', $title = '', $sid = '', $form
 
     $order = Geeklog\Input::fRequest('order', '');
 
-    $cPage = 1;
-    if (!empty($_REQUEST['cpage'])) {
-        $cPage = (int) Geeklog\Input::fRequest('cpage');
-        if (empty($cPage)) {
-            $cPage = 1;
-        }
+    $cPage = (int) Geeklog\Input::fRequest('cmt_page', Geeklog\Input::fRequest('cpage', 1));
+    if (empty($cPage)) {
+        $cPage = 1;
     }
 
     $is_comment_page = CMT_isCommentPage();
