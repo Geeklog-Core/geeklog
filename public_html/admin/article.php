@@ -569,7 +569,8 @@ function storyeditor($sid = '', $mode = '', $errormsg = '')
     }
     $story_templates->set_var('lang_topic', $LANG_ADMIN['topic']);
 
-    if ($mode == 'preview') {
+    // Preview and failed saves must restore the submitted topic selection.
+    if ($mode == 'preview' || $mode === '') {
         $tlist = TOPIC_getTopicSelectionControl('article', '', false, true, true);
     } else {
         $tlist = TOPIC_getTopicSelectionControl('article', $oldSid, false, true, true);
