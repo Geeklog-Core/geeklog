@@ -242,6 +242,12 @@ function STORY_renderArticle($story, $index = '', $storyTpl = 'articletext.thtml
             $introtext = $story->displayElements('introtext');
             $bodytext = $story->displayElements('bodytext');
         }
+        // Derive related links from the same rendered content as the article.
+        // Do this before pagination and search highlighting alter the text.
+        $relatedLinks = '';
+        if ($index === 'n' && ($_CONF['whats_related'] == 1 || $_CONF['whats_related'] == 3)) {
+            $relatedLinks = implode("\n", STORY_extractLinks($introtext . ' ' . $bodytext, $_CONF['whats_related_trim']));
+        }
         $readmore = empty($bodytext) ? 0 : 1;
         $bodyPlainText = trim(COM_getTextContent($bodytext));
         $numwords = ($bodyPlainText === '') ? 0 : count(preg_split('/\s+/u', $bodyPlainText));
@@ -702,7 +708,7 @@ function STORY_renderArticle($story, $index = '', $storyTpl = 'articletext.thtml
             }
 
             // What's Related Block
-            $related = STORY_whatsRelated($story->displayElements('related'),
+            $related = STORY_whatsRelated($relatedLinks,
                 $story->displayElements('uid'),
                 $story->getSid());
             if (!empty($related)) {
@@ -943,6 +949,7 @@ function STORY_whatsRelated($related, $uid, $sid)
     // Disabled' => 0, 'Enabled' => 1, 'Enabled (No Links)' => 2, 'Enabled (No Outbound Links)' => 3
     if ($_CONF['whats_related']) {
         // get the links from the story text
+        $rel = array();
         if ($_CONF['whats_related'] != 2) {
             if (!empty ($related)) {
                 $rel = explode("\n", $related);
