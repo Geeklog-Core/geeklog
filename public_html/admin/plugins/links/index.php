@@ -76,9 +76,10 @@ if (!SEC_hasRights('links.edit')) {
  *
  * @param  string $mode Used to see if we are moderating a link or simply editing one
  * @param  string $lid  ID of link to edit
+ * @param  array  $submitted Content fields to restore after validation failure
  * @return string HTML for the link editor form
  */
-function editlink($mode, $lid = '')
+function editlink($mode, $lid = '', array $submitted = array())
 {
     global $_CONF, $_GROUPS, $_TABLES, $_USER, $_LI_CONF,
            $LANG_LINKS_ADMIN, $LANG_ACCESS, $LANG_ADMIN, $MESSAGE;
@@ -168,6 +169,12 @@ function editlink($mode, $lid = '')
     $link_templates->set_var('link_hits', $A['hits']);
     $link_templates->set_var('lang_linkdescription', $LANG_LINKS_ADMIN[9]);
     $link_templates->set_var('link_description', stripslashes($A['description']));
+    // Restore submitted content only after the existing access checks.
+    foreach (array('title' => 'link_title', 'url' => 'link_url', 'description' => 'link_description') as $field => $variable) {
+        if (isset($submitted[$field]) && is_string($submitted[$field])) {
+            $link_templates->set_var($variable, htmlspecialchars($submitted[$field], ENT_QUOTES, COM_getCharset()));
+        }
+    }
     $allowed = COM_allowedHTML('links.edit')
         . COM_allowedAutotags();
     $link_templates->set_var('lang_allowed_html', $allowed);
@@ -231,6 +238,8 @@ function savelink($lid, $old_lid, $cid, $categoryDd, $url, $description, $title,
     if (is_array($perm_owner) || is_array($perm_group) || is_array($perm_members) || is_array($perm_anon)) {
         list($perm_owner, $perm_group, $perm_members, $perm_anon) = SEC_getPermissionValues($perm_owner, $perm_group, $perm_members, $perm_anon);
     }
+
+    $submitted = array('title' => $title, 'url' => $url, 'description' => $description);
 
     // Remove any autotags the user doesn't have permission to use
     $description = PLG_replaceTags($description, '', true);
@@ -333,9 +342,9 @@ function savelink($lid, $old_lid, $cid, $categoryDd, $url, $description, $title,
     } else { // missing fields
         $retval .= COM_errorLog($LANG_LINKS_ADMIN[10], 2);
         if (DB_count($_TABLES['links'], 'lid', $old_lid) > 0) {
-            $retval .= editlink('edit', $old_lid);
+            $retval .= editlink('edit', $old_lid, $submitted);
         } else {
-            $retval .= editlink('edit', '');
+            $retval .= editlink('edit', '', $submitted);
         }
         $retval = COM_createHTMLDocument($retval, array('pagetitle' => $LANG_LINKS_ADMIN[1]));
 
