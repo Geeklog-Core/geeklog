@@ -880,17 +880,15 @@ Webサーバー上におけるテンプレートの物理パスが出力され�
 <tr>
   <td valign="top"><a name="desc_twitter_login">TwitterのOAuthを有効にする(twitter_login)</a></td>
   <td valign="top">いいえ</td>
-  <td valign="top">「はい」にすると、Twitterのアカウンを用いてGeeklogにOAuthでログインできるようになります。管理者はTwitterのConsumer KeyとConsumer Secretを取得して設定しなければなりません。</td></tr>
+  <td valign="top">「はい」にすると、X（旧Twitter）のアカウントでOAuth 1.0aを使用してGeeklogにログインできます。OAuth 1.0aが有効な既存のXアプリに限ります。新規アプリにはOAuth 2.0（PKCE）が必要ですが、GeeklogのTwitter連携は対応していません。Xは2027年1月31日にOAuth 1.0aの提供を終了する予定です。<a href="https://docs.x.com/fundamentals/authentication/guides/log-in-with-x">Xのログインに関するドキュメント</a>を参照してください。</td></tr>
 <tr>
   <td valign="top"><a name="desc_twitter_consumer_key">Twitter OAuth Consumer Key(twitter_consumer_key)</a></td>
   <td valign="top"><span class="tt">''</span> <em>(空白)</em></td>
-  <td valign="top">Twitter OAuthログインを有効にする場合に入力してください。アプリケーションを作成してconsumer Keyとsecretを取得するには、<a href="https://twitter.com/apps">Twitter Application page</a>を参照してください。<br />
-  より詳しい情報は、<a href="https://wiki.geeklog.net/index.php/OAuth">Wiki OAuth page</a>まで。</td></tr>
+  <td valign="top">OAuth 1.0aが有効な既存アプリのAPI Key（Consumer Key）を入力してください。アプリの設定でコールバックURL（サイトURLの末尾に<span class="tt">/users.php?oauth_login=twitter</span>を追加したもの）を登録してください。<a href="https://docs.x.com/fundamentals/developer-apps">Xの開発者向けドキュメント</a>を参照してください。</td></tr>
 <tr>
   <td valign="top"><a name="desc_twitter_consumer_secret">Twitter OAuth Consumer Secret(twitter_consumer_secret)</a></td>
   <td valign="top"><span class="tt">''</span> <em>(空白)</em></td>
-  <td valign="top">Twitter OAuthログインを有効にする場合に入力してください。アプリケーションを作成してConsumer KeyとConsumer Secretを取得するには、<a href="https://twitter.com/apps">Twitter Application page</a>を参照してください。<br />
-  さらに詳しい情報は、<a href="https://wiki.geeklog.net/index.php/OAuth">Wiki OAuth page</a>を参照してください。</td></tr>
+  <td valign="top">OAuth 1.0aが有効な既存アプリのAPI Key Secret（Consumer Secret）を入力してください。OAuth 2.0用の認証情報は使用しないでください。<a href="https://docs.x.com/fundamentals/developer-apps">Xの開発者向けドキュメント</a>を参照してください。</td></tr>
 <tr>
   <td valign="top"><a name="desc_microsoft_login">MicrosoftのOAuthを有効にする(microsoft_login)</a></td>
   <td valign="top">いいえ</td>
