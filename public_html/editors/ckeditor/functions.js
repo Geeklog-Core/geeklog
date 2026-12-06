@@ -15,7 +15,7 @@ function ckeditor_newEditor(instanceName, options) {
         default:
             name = 'full';
     }
-    CKEDITOR.replace(instanceName, {toolbar:name});
+    ckeditor_replace(instanceName, name);
 }
 
 function ckeditor_setContent(instanceName, content) {
@@ -42,7 +42,7 @@ function ckeditor_changeToolbar(instanceName, toolbar) {
             name = 'full';
     }
     CKEDITOR.instances[instanceName].destroy();
-    CKEDITOR.replace(instanceName, {toolbar:name});
+    ckeditor_replace(instanceName, name);
 }
 
 function ckeditor_changeTextAreaSize(instanceName, option) {
@@ -66,3 +66,22 @@ AdvancedEditor.api['ckeditor'] = {
     changeToolbar:      ckeditor_changeToolbar,
     changeTextAreaSize: ckeditor_changeTextAreaSize
 };
+
+function ckeditor_replace(instanceName, toolbar) {
+    var editor = CKEDITOR.replace(instanceName, {toolbar:toolbar});
+    editor.on('instanceReady', function () {
+        var rules = {
+            elements: {
+                img: function (element) {
+                    var src = element.attributes.src;
+                    if (typeof src === 'string') {
+                        element.attributes.src = AdvancedEditor.secureLocalImageUrl(src);
+                    }
+                    return element;
+                }
+            }
+        };
+        editor.dataProcessor.dataFilter.addRules(rules);
+        editor.dataProcessor.htmlFilter.addRules(rules);
+    });
+}

@@ -1,0 +1,17 @@
+name: Local HTTPS image regression
+on:
+  push:
+    branches: [fix/891-local-image-https]
+  pull_request:
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check public_html/javascript/advanced_editor.js
+      - run: node --check public_html/editors/ckeditor/functions.js
+      - run: node --check public_html/editors/tinymce/functions.js
+      - run: node tests/regression-891-local-image-https.js

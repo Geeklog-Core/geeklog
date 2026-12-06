@@ -69,6 +69,11 @@
                 height:state.height, toolbar:toolbar(state.level),
                 plugins:'code lists link image table charmap fullscreen anchor media searchreplace visualblocks preview',
                 entity_encoding:'raw', convert_urls:false, verify_html:true,
+                urlconverter_callback:function (url, node, onSave, name) {
+                    var tag = typeof node === 'string' ? node : (node && node.nodeName);
+                    return name === 'src' && tag && tag.toLowerCase() === 'img' ?
+                        AdvancedEditor.secureLocalImageUrl(url) : url;
+                },
                 valid_elements:'*[*]', extended_valid_elements:'*[*]',
                 protect:[/<pre\b[\s\S]*?<\/pre>/gi, /\[code(?:\s[^\]]*)?\][\s\S]*?\[\/code\]/gi, /\[raw(?:\s[^\]]*)?\][\s\S]*?\[\/raw\]/gi],
                 automatic_uploads:false, paste_data_images:false,

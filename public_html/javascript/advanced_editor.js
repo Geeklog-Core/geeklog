@@ -170,3 +170,28 @@ function change_editmode(obj) {
 function changeTextAreaSize(element, option) {
     document.getElementById(element).rows += (option === 'larger' ? 3 : -3);
 }
+
+
+/**
+ * Upgrade only same-host HTTP images on a standard HTTPS site.
+ * Do not guess whether external hosts or non-standard ports support TLS.
+ */
+AdvancedEditor.secureLocalImageUrl = function (value) {
+    if (typeof value !== 'string' || !/^http:\/\//i.test(value) ||
+        typeof URL !== 'function' || typeof geeklog === 'undefined') {
+        return value;
+    }
+    try {
+        var site = new URL(geeklog.site_url);
+        var image = new URL(value);
+        if (site.protocol === 'https:' && !site.port &&
+            image.protocol === 'http:' && !image.port &&
+            site.hostname === image.hostname && !image.username && !image.password) {
+            image.protocol = 'https:';
+            return image.href;
+        }
+    } catch (e) {
+        // Keep malformed or unsupported URLs untouched.
+    }
+    return value;
+};
