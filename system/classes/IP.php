@@ -105,44 +105,25 @@ abstract class IP
             throw new InvalidArgumentException(__METHOD__ . ': range must be in "IP1-IP2" format');
         }
 
-        // not for IPv6 addresses
-        if (strpos($ipAddress, ':') !== false) {
-            return self::matchRangeIPv6($ipAddress, $range);
+        list($from, $to) = explode('-', $range, 2);
+        $from = trim($from);
+        $to = trim($to);
+
+        // Compare binary addresses in network byte order, only within the
+        // same address family. Invalid or mixed-family ranges never match.
+        if (!self::isValidIP($ipAddress) || !self::isValidIP($from) ||
+            !self::isValidIP($to)) {
+            return false;
         }
 
-        $d = strpos($range, '-');
-        $from = ip2long(trim(substr($range, 0, $d)));
-        $to = ip2long(trim(substr($range, $d + 1)));
-        $ipAddress = ip2long($ipAddress);
+        $address = inet_pton($ipAddress);
+        $from = inet_pton($from);
+        $to = inet_pton($to);
 
-        return (($ipAddress >= $from) && ($ipAddress <= $to));
-    }
-
-    /**
-     * Return if an IP address is in the range given
-     *
-     * @param  string  $ipAddress  IP address to check
-     * @param  string  $range      IP address range to check against
-     * @return  bool          true if IP falls into the IP range, else false
-     * @throws InvalidArgumentException
-     */
-    private static function matchRangeIPv6($ipAddress, $range)
-    {
-        $ips = explode('-', $range, 2);
-        $from = Factory::parseAddressString($ips[0]);
-        $to = Factory::parseAddressString($ips[1]);
-        if ((!$from instanceof AddressInterface) || (!$to instanceof AddressInterface)) {
-            throw new InvalidArgumentException(__METHOD__ . ': an IP in the range was invalid as IPv6 address');
+        if ($address === false || $from === false || $to === false ||
+            strlen($address) !== strlen($from) || strlen($address) !== strlen($to)) {
+            return false;
         }
-
-        $address = Factory::parseAddressString($ipAddress);
-        if (!$address instanceof AddressInterface) {
-            throw new InvalidArgumentException(__METHOD__ . ': IP was invalid as IPv6 address');
-        }
-
-        $from = $from->toString(true);
-        $to = $to->toString(true);
-        $address = $address->toString(true);
 
         return (strcmp($from, $address) <= 0) && (strcmp($address, $to) <= 0);
     }
@@ -155,7 +136,7 @@ abstract class IP
      */
     public static function isValidIP($ipAddress)
     {
-        return (filter_var($ipAddress, FILTER_VALIDATE_IP, ['flags' => FILTER_FLAG_IPV4 || FILTER_FLAG_IPV6]) !== false);
+        return (filter_var($ipAddress, FILTER_VALIDATE_IP) !== false);
     }
 
     /**
