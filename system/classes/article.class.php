@@ -934,6 +934,7 @@ class Article
         $sql = "SELECT owner_id, group_id, perm_owner, perm_group, perm_members, perm_anon FROM {$_TABLES['stories']} "
             . " WHERE sid='" . DB_escapeString($this->_sid) . "' ";
         $result = DB_query($sql);
+        $existingEdit = false;
 
         if ($result && (DB_numRows($result) > 0)) {
             //Sid exists! Is it our article?
@@ -950,6 +951,12 @@ class Article
             ) {
                 return STORY_EXISTING_NO_EDIT_PERMISSION;
             }
+            // Authorize a permission-only edit using the stored article rights.
+            // Do not extend this exception to ID, owner or group changes.
+            $existingEdit = ($this->_sid === $this->_originalSid)
+                && ((int) $article['owner_id'] === (int) $this->_owner_id)
+                && ((int) $article['group_id'] === (int) $this->_group_id)
+                && (TOPIC_hasMultiTopicAccess('article', DB_escapeString($this->_sid)) == 3);
         }
 
         $access = SEC_hasAccess(
@@ -958,8 +965,7 @@ class Article
             $this->_perm_members, $this->_perm_anon
         );
 
-        //if (($access < 3) || !SEC_hasTopicAccess($this->_tid) || !SEC_inGroup($this->_group_id)) {
-        if (($access < 3) || !TOPIC_hasMultiTopicAccess('topic') || !SEC_inGroup($this->_group_id)) {
+        if ((!$existingEdit && ($access < 3)) || !TOPIC_hasMultiTopicAccess('topic') || !SEC_inGroup($this->_group_id)) {
             return STORY_NO_ACCESS_PARAMS;
         }
 
