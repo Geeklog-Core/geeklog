@@ -978,19 +978,15 @@ the admin panel.</p>
   <td valign="top"><a name="desc_twitter_login">twitter_login</a></td>
   <td valign="top">false</td>
   <td valign="top">Allow (when set to <span class="tt">true</span>) users who already have
-    an account with Twitter to log into Geeklog with said account using OAuth. You must set the Twitter consumer key and secret.</td></tr>
+    an account with X (formerly Twitter) to log into Geeklog using OAuth 1.0a. This is limited to existing X apps with OAuth 1.0a enabled. New apps require OAuth 2.0 with PKCE, which this Geeklog Twitter integration does not support. X plans to retire OAuth 1.0a on January 31, 2027. See the <a href="https://docs.x.com/fundamentals/authentication/guides/log-in-with-x">X login documentation</a>.</td></tr>
 <tr>
   <td valign="top"><a name="desc_twitter_consumer_key">twitter_consumer_key</a></td>
   <td valign="top"><span class="tt">''</span> <em>(empty)</em></td>
-  <td valign="top">Required to use Twitter OAuth login method. Visit this <a href="https://twitter.com/apps">Twitter Application page</a>
-  to create an application to receive your consumer key and secret.<br />
-  See our <a href="http://wiki.geeklog.net/index.php/OAuth">Wiki OAuth page</a> for more information.</td></tr>
+  <td valign="top">For an existing OAuth 1.0a app, enter its API Key (Consumer Key). Register the callback URL (your configured site URL followed by <span class="tt">/users.php?oauth_login=twitter</span>) in the app settings. See the <a href="https://docs.x.com/fundamentals/developer-apps">X developer app documentation</a>.</td></tr>
 <tr>
   <td valign="top"><a name="desc_twitter_consumer_secret">twitter_consumer_secret</a></td>
   <td valign="top"><span class="tt">''</span> <em>(empty)</em></td>
-  <td valign="top">Required to use Twitter OAuth login method. Visit this <a href="https://twitter.com/apps">Twitter Application page</a>
-  to create an application to receive your consumer key and secret.<br />
-  See our <a href="http://wiki.geeklog.net/index.php/OAuth">Wiki OAuth page</a> for more information.</td></tr>
+  <td valign="top">For an existing OAuth 1.0a app, enter its API Key Secret (Consumer Secret). Do not use OAuth 2.0 credentials. See the <a href="https://docs.x.com/fundamentals/developer-apps">X developer app documentation</a>.</td></tr>
 <tr>
   <td valign="top"><a name="desc_microsoft_login">microsoft_login</a></td>
   <td valign="top">false</td>
