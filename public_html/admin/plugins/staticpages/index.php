@@ -126,9 +126,10 @@ function staticPageGetIdOptions($sp_id, $selectedId)
  * Displays the static page editor form
  *
  * @param    array $A Data to display
+ * @param    bool $submitted Whether the data comes from a submitted form
  * @return   string          HTML for the static page editor
  */
-function staticpageeditor_form(array $A)
+function staticpageeditor_form(array $A, $submitted = false)
 {
     global $_CONF, $_TABLES, $_USER, $_GROUPS, $_SP_CONF, $mode, $sp_id,
            $LANG21, $LANG_STATIC, $LANG_ACCESS, $LANG_ADMIN, $LANG01, $LANG24,
@@ -431,10 +432,10 @@ function staticpageeditor_form(array $A)
     $title = '';
     $page_title = '';
     if (isset($A['sp_title'])) {
-        $title = htmlspecialchars(stripslashes($A['sp_title']));
+        $title = htmlspecialchars($submitted ? $A['sp_title'] : stripslashes($A['sp_title']));
     }
     if (isset($A['sp_page_title'])) {
-        $page_title = htmlspecialchars(stripslashes($A['sp_page_title']));
+        $page_title = htmlspecialchars($submitted ? $A['sp_page_title'] : stripslashes($A['sp_page_title']));
     }
     $sp_template->set_var('sp_title', $title);
     $sp_template->set_var('sp_page_title', $page_title);
@@ -554,7 +555,7 @@ function staticpageeditor_form(array $A)
     $sp_template->set_var('lang_content', $LANG_STATIC['content']);
     $content = '';
     if (isset($A['sp_content'])) {
-        $content = htmlspecialchars(stripslashes($A['sp_content']));
+        $content = htmlspecialchars($submitted ? $A['sp_content'] : stripslashes($A['sp_content']));
         $content = str_replace(array('{', '}'), array('&#123;', '&#125;'),
             $content);
     }
@@ -750,6 +751,7 @@ function staticpageeditor($sp_id, $mode = '', $editor = '')
 
     $retval = '';
 
+    $submitted = false;
     if (!empty($sp_id) && $mode == 'edit') {
         $result = DB_query("SELECT *,UNIX_TIMESTAMP(modified) AS unixdate FROM {$_TABLES['staticpage']} WHERE sp_id = '$sp_id'" . COM_getPermSQL('AND', 0, 3));
         if (DB_numRows($result) == 1) {
@@ -804,6 +806,7 @@ function staticpageeditor($sp_id, $mode = '', $editor = '')
         }
     } else {
         $A = $_POST;
+        $submitted = true;
         if (empty($A['unixdate'])) {
             $A['unixdate'] = time();
         }
@@ -865,7 +868,7 @@ function staticpageeditor($sp_id, $mode = '', $editor = '')
             }
         }
 
-        $retval = staticpageeditor_form($A);
+        $retval = staticpageeditor_form($A, $submitted);
     } else {
         $retval = COM_showMessageText($LANG_STATIC['deny_msg'], $LANG_ACCESS['accessdenied']);
     }
