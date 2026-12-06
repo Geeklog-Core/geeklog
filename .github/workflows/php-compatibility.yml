@@ -1,0 +1,57 @@
+name: PHP syntax compatibility
+
+on:
+  push:
+    branches: [master, integration/**, ci/1178-php-compatibility]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '5.6'
+            experimental: false
+          - php: '8.1'
+            experimental: false
+          - php: '8.2'
+            experimental: false
+          - php: '8.3'
+            experimental: false
+          - php: '8.4'
+            experimental: false
+          - php: '8.5'
+            experimental: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          ini-values: error_reporting=E_ALL
+      - name: Lint tracked first-party PHP files
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          failed=0
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              */vendor/*|*/node_modules/*) continue ;;
+            esac
+            count=$((count + 1))
+            if ! php -d error_reporting=-1 -l "$file"; then
+              failed=$((failed + 1))
+            fi
+          done < <(git ls-files -z -- '*.php')
+          echo "Checked $count PHP files, $failed failed."
+          test "$count" -gt 0
+          test "$failed" -eq 0
