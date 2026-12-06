@@ -86,7 +86,8 @@ if ($display_mode !== 'print') {
 }
 
 $msg = (int) Geeklog\Input::fGet('msg', 0);
-if ($msg <= 0) {
+// Ignore undefined message IDs supplied by external requests.
+if ($msg <= 0 || !isset($GLOBALS['PLG_staticpages_MESSAGE' . $msg])) {
     $msg = 0;
 }
 

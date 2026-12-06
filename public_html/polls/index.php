@@ -140,6 +140,10 @@ $order = Geeklog\Input::fRequest('order', '');
 $mode = Geeklog\Input::fRequest('mode', Geeklog\Input::fRequest('format', ''));
 $page = (int) Geeklog\Input::fRequest('cpage', 1);
 $msg = (int) Geeklog\Input::fRequest('msg', 0);
+// Ignore undefined message IDs supplied by external requests.
+if ($msg <= 0 || !isset($GLOBALS['PLG_polls_MESSAGE' . $msg])) {
+    $msg = 0;
+}
 
 if (!empty($pid)) {
     $questions_sql = "SELECT question,qid FROM {$_TABLES['pollquestions']} "
