@@ -245,7 +245,12 @@ class OAuthConsumer
         global $_TABLES, $status, $uid, $_CONF;
 
         // remote auth precludes user submission, and integrates user activation
-        $status = USER_ACCOUNT_ACTIVE;
+        $status = -1;
+        $uid = 0;
+
+        if (!is_object($info)) {
+            return false;
+        }
 
         $users = $this->_getCreateUserInfo($info);
         $userInfo = $this->_getUpdateUserInfo($info);
@@ -257,14 +262,23 @@ class OAuthConsumer
                 . "AND remoteservice = '" . DB_escapeString($users['remoteservice']) . "'";
 
             $result = DB_query($sql);
-            $tmp = DB_error();
+            if (DB_error() || $result === false) {
+                return false;
+            }
             $numRows = DB_numRows($result);
+            if ($numRows > 1) {
+                return false;
+            }
 
-            if (empty($tmp) && $numRows == 1) {
+            if ($numRows == 1) {
                 list($uid, $status) = DB_fetchArray($result);
+                if (!is_numeric($uid) || (int) $uid <= 1) {
+                    $status = -1;
+                    $uid = 0;
+                    return false;
+                }
             } else {
                 // initial login - create account
-                $status = USER_ACCOUNT_ACTIVE;
                 // Treat username same as Geeklog would for normal account (see USER_createAccount) even though they will not use name to login
                 // So remove any unwanted characters
                 $loginName = trim(GLText::remove4byteUtf8Chars(COM_applyFilter($users['loginname'])));
@@ -284,7 +298,18 @@ class OAuthConsumer
                     }
                 }
                 $users['loginname'] = $loginName;
-                $uid = USER_createAccount($users['loginname'], $users['email'], '', $users['fullname'], $users['homepage'], $users['remoteusername'], $users['remoteservice']);
+                try {
+                    $uid = USER_createAccount($users['loginname'], $users['email'], '', $users['fullname'], $users['homepage'], $users['remoteusername'], $users['remoteservice']);
+                } catch (RuntimeException $e) {
+                    $uid = 0;
+                    return false;
+                }
+                if (!is_numeric($uid) || (int) $uid <= 1) {
+                    $uid = 0;
+                    return false;
+                }
+                $uid = (int) $uid;
+                $status = USER_ACCOUNT_ACTIVE;
 
                 if (is_array($users)) {
                     $this->_DBupdate_users($uid, $users);
@@ -300,6 +325,7 @@ class OAuthConsumer
 
             return true;
         }
+        return false;
     }
 
     public function doSynch($info)
