@@ -1,0 +1,18 @@
+name: Regression 1039 article topics
+on:
+  push:
+    branches: ['fix/1039-article-topic-form']
+  pull_request:
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['5.6', '8.1', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - run: php -l public_html/admin/article.php
+      - run: php tests/regression-1039-article-topics.php
