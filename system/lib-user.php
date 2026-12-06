@@ -257,6 +257,12 @@ function USER_createAccount($username, $email, $passwd = '', $fullname = '', $ho
         $uid = DB_getItem($_TABLES['users'], 'uid', "username = '$username' AND remoteservice IS NULL");
     }
 
+    // Never create group assignments or user attributes without a valid account.
+    if (!is_numeric($uid) || (int) $uid <= 1) {
+        throw new RuntimeException('User account creation did not return a valid user ID.');
+    }
+    $uid = (int) $uid;
+
     // Add user to Logged-in group (i.e. members) and the All Users group
     $normal_grp = DB_getItem($_TABLES['groups'], 'grp_id',
         "grp_name='Logged-in Users'");
