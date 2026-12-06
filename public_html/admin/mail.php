@@ -276,7 +276,7 @@ function send_messages(array $vars)
 	$mail_templates->set_block('form', 'display_email');
 	
     $mail_templates->set_var('start_block_mailusers', COM_startBlock($LANG31[1], '', COM_getBlockTemplate('_admin_block', 'header')));
-	$mail_templates->set_var('end_block_mailusers', COM_endBlock(COM_getBlockTemplate('_admin_block', 'footer')),);
+	$mail_templates->set_var('end_block_mailusers', COM_endBlock(COM_getBlockTemplate('_admin_block', 'footer')));
 	
     $mail_templates->set_var('start_block_failures', COM_startBlock($LANG31[21], '', 'blockheader-child.thtml'));
     $mail_templates->set_var('end_block_failures', COM_endBlock('blockfooter-child.thtml'));	
