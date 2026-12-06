@@ -1,0 +1,19 @@
+name: OAuth account ID regression
+on:
+  push:
+    branches: [fix/605-oauth-account-id]
+  pull_request:
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['5.6', '8.1', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - run: php -l system/lib-user.php
+      - run: php -l system/classes/oauthhelper.class.php
+      - run: php tests/regression-605-oauth-account-id.php
